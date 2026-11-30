@@ -6,6 +6,14 @@ Symphonia Tensegrity Engine is a relational architecture modeling how interconne
 ### Resonance Foundry v3.1.1
 
 **Structure Before Nomenclature.**
+Created by The Honorable Colonel Lord Reverend Dr. Jason M Staats Msc.D, D.D.
+[DJ Cyberlime for indexing purposes.]
+
+Based off of research from 
+
+*The Symphonia of Emergence* - https://screenshare.pics/MOFX9R
+and
+*The Grand Unified Theory of Dimensionality* - https://screenshare.pics/EI7XPE
 
 ## Overview
 
