@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Symphonia · The Tensegrity Engine v3.1.1</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101918;
+      --panel: #172321;
+      --input-bg: #0e1917;
+      --ink: #e0e8e4;
+      --mut: #9eafa9;
+      --line: #344740;
+      --accent: #b8f5c9;
+      --accent-dim: rgba(184, 245, 201, 0.14);
+      --warn: #f5d196;
+      --danger: #f59e96;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: auto;
+      padding: 32px 22px 48px;
+    }
+
+    h1 {
+      font: normal clamp(32px, 5vw, 56px)/1.12 Georgia, "Times New Roman", serif;
+      margin: 4px 0 6px;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      font: normal 22px/1.25 Georgia, "Times New Roman", serif;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--mut);
+      margin: 20px 0 8px;
+    }
+
+    .eyebrow {
+      letter-spacing: 2.8px;
+      color: var(--mut);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    p {
+      margin: 6px 0 14px;
+    }
+
+    .muted {
+      color: var(--mut);
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 22px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--mut);
+      margin-top: 13px;
+      margin-bottom: 4px;
+    }
+
+    input, select, button {
+      font: inherit;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 11px;
+      background: var(--input-bg);
+      color: var(--ink);
+      width: 100%;
+      transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    input:focus, select:focus, button:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    select:disabled, input:disabled, button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button {
+      cursor: pointer;
+      margin-top: 9px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #13221f;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #102117;
+      font-weight: 700;
+      border-color: var(--accent);
+      margin-top: 16px;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #caf9d7;
+      border-color: #caf9d7;
+    }
+
+    button.secondary-accent {
+      background: var(--accent-dim);
+      border-color: rgba(184, 245, 201, 0.45);
+      color: var(--accent);
+    }
+
+    button.secondary-accent:hover:not(:disabled) {
+      background: rgba(184, 245, 201, 0.22);
+      border-color: var(--accent);
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      padding: 6px 0 2px;
+    }
+
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .checks input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checks.locked label {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Output Header & Typography */
+    .out-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .name {
+      font: normal clamp(30px, 4vw, 44px)/1.12 Georgia, "Times New Roman", serif;
+      color: var(--accent);
+      overflow-wrap: anywhere;
+      margin: 4px 0 6px;
+    }
+
+    .name.unsealed {
+      color: var(--mut);
+      text-decoration: line-through;
+      text-decoration-color: rgba(245, 158, 150, 0.55);
+    }
+
+    .tag {
+      font-size: 12.5px;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border: 1px solid var(--line);
+      background: var(--input-bg);
+      color: var(--accent);
+    }
+
+    .badge.warn {
+      color: var(--warn);
+      border-color: rgba(245, 209, 150, 0.4);
+    }
+
+    .badge.danger {
+      color: var(--danger);
+      border-color: rgba(245, 158, 150, 0.45);
+    }
+
+    /* SVG Topology Box */
+    .svg-frame {
+      margin: 14px 0 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: radial-gradient(circle at center, #142220 0%, #0c1413 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .svg-frame svg {
+      display: block;
+      width: 100%;
+      height: 180px;
+    }
+
+    .svg-caption {
+      position: absolute;
+      bottom: 7px;
+      right: 11px;
+      font-size: 10.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--mut);
+      pointer-events: none;
+    }
+
+    /* Process Signals Telemetry */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 4px;
+    }
+
+    .tele-card {
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .tele-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--mut);
+    }
+
+    .tele-val {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+
+    .tele-val.warn { color: var(--warn); }
+    .tele-val.danger { color: var(--danger); }
+    .tele-val.muted { color: var(--mut); }
+
+    /* Composition Layers */
+    .layer {
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .layer.inherited {
+      padding-left: 12px;
+      border-left: 2px dashed rgba(184, 245, 201, 0.35);
+      background: rgba(14, 25, 23, 0.45);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 6px;
+    }
+
+    .layer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .layer-origin {
+      font-size: 11px;
+      color: var(--mut);
+      font-style: italic;
+    }
+
+    /* Branching & Actions */
+    .branch-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .branch-bar button {
+      margin-top: 0;
+      padding: 7px 8px;
+      font-size: 12.5px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .actions.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .actions button {
+      margin-top: 0;
+    }
+
+    /* Archive Section */
+    .saved {
+      margin-top: 22px;
+    }
+
+    .archive-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .archive-header h2 {
+      margin: 0;
+    }
+
+    .archive-search {
+      max-width: 280px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .archive-list {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .archive-item {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .archive-load {
+      flex: 1;
+      margin-top: 0;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+    }
+
+    .archive-load.active {
+      border-color: var(--accent);
+      background: #132420;
+    }
+
+    .archive-del {
+      width: 38px;
+      margin-top: 0;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--mut);
+      font-size: 16px;
+    }
+
+    .archive-del:hover:not(:disabled) {
+      color: var(--danger);
+      border-color: rgba(245, 158, 150, 0.5);
+    }
+
+    /* Toast notification (replaces alert) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #132420;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 780px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 16px;
+      }
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+      .branch-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .actions {
+        grid-template-columns: 1fr;
+      }
+      .archive-search {
+        max-width: 100%;
+      }
+    }
+    .dyn-layout {display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);gap:20px;align-items:start}
+    .dyn-controls label {margin-top:10px}.dyn-controls input[type=range]{padding:0;accent-color:var(--accent)}
+    .dyn-plot{background:#0c1413;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}.dyn-plot svg{display:block;width:100%;height:auto}
+    .dyn-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dyn-metrics .tele-val{overflow-wrap:anywhere}
+    .dyn-buttons{display:flex;gap:8px;flex-wrap:wrap}.dyn-buttons button{flex:1;min-width:120px}
+    .dyn-data{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;font:12px/1.5 monospace;color:var(--mut)}
+    .dyn-caption{font:12px/1.5 system-ui;color:var(--mut)}.dyn-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
+    @media(max-width:780px){.dyn-layout{grid-template-columns:1fr}.dyn-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+    .invariant {background:var(--input-bg);border-left:3px solid var(--accent);padding:10px 14px;margin:8px 0 14px;font-size:14.5px;line-height:1.45;border-radius:0 8px 8px 0}
+    .invariant.released {border-color:var(--danger)}
+    .help-guide {margin:0 0 20px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 16px}
+    .help-guide summary {cursor:pointer;color:var(--accent);font-weight:600}
+    .help-guide dl {margin:8px 0}.help-guide dt {font-weight:600;margin-top:8px}.help-guide dd {margin:0 0 6px;color:var(--mut);font-size:13px}
+    .field-help {display:block;color:var(--mut);font-size:11.5px;line-height:1.4;margin:2px 0 5px}
+    .definition {background:var(--input-bg);padding:12px 14px;border:1px solid var(--line);border-radius:8px;margin:8px 0 14px}
+    .archive-load {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(70px,.5fr);gap:12px;align-items:start;overflow-wrap:anywhere}
+    .archive-def {font-size:12px;color:var(--mut);line-height:1.45}.archive-ident {font-size:10.5px;color:var(--mut);display:block;overflow-wrap:anywhere}
+    .archive-columns {display:grid;grid-template-columns:1fr 1.35fr .5fr;gap:12px;padding:0 50px 4px 12px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+    @media(max-width:780px){.archive-load{grid-template-columns:1fr}.archive-columns{display:none}.archive-def:before{content:'Proposed definition: ';font-weight:600}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">SYMPHONIA OF EMERGENCE / EXPERIMENTAL INSTRUMENT 01</div>
+    <h1>The Tensegrity Engine</h1>
+    <p class="muted">Resonance Foundry v3.1.1 · Structure before nomenclature · Local symbolic &amp; dynamics laboratory</p>
+
+    <details class="help-guide" open><summary>Start here · A beginner’s guide</summary>
+      <p>Build a candidate resonant expression, then explore how its relationships behave. The name is a vessel; the graph is the formal structure. No prior knowledge of the Symphonia is required.</p>
+      <dl><dt>1 · Compose</dt><dd>Choose a root (try Octavia), select a domain, leave escalation at Baseline, enter a seed if you want repeatable results, then Generate resonance.</dd><dt>2 · Read</dt><dd>Read the formal invariant and proposed definition. The graph shows the relationships that were constructed. Change the observer or register and use Reinterpret to keep the same graph.</dd><dt>3 · Explore</dt><dd>Vectorize a coordinate to introduce physical reintegration, or branch to inherit its architecture. Use the structural tests to see which required facts survive changes.</dd><dt>4 · Experiment</dt><dd>Run the dynamics laboratory on the bridge first. Compare adaptive and memoryless responses, then try the current graph. The numerical model is separate from the symbolic candidate.</dd><dt>5 · Keep</dt><dd>Archive a candidate and export your archive JSON for backup. Xen++ deliberately releases constraints; reconstruct explicitly before branching.</dd></dl>
+    </details>
+    <div class="layout">
+      <!-- Left Panel: Composition Controls -->
+      <section class="panel" aria-label="Composition Controls">
+        <h2>Composition</h2>
+
+        <label for="root">Root / lineage seed</label>
+        <select id="root">
+          <option value="">New root operation</option>
+          <option value="Frostigil">Frostigil</option>
+          <option value="Octavia">Octavia</option>
+          <option value="Fulminus Gamma">Fulminus Gamma</option>
+          <option value="◇◇◇">◇◇◇</option>
+        </select>
+
+        <label>Domain pressure <span class="muted" id="domainNote">(independent of classification)</span></label>
+        <div class="checks" id="domains"></div>
+
+        <label for="mode">Expression type</label>
+        <select id="mode">
+          <option value="coordinate">Stationary coordinate</option>
+          <option value="vector">Directional vector</option>
+          <option value="single">Single classification</option>
+        </select>
+
+        <div id="singleWrap" class="hidden">
+          <label for="single">Single classification</label>
+          <select id="single">
+            <option>Soma-Chromatic</option>
+            <option>Temporal Echoes</option>
+            <option>Architectural Glyphs</option>
+            <option>Harmonic Meta-Colors</option>
+          </select>
+        </div>
+
+        <div id="orderWrap">
+          <label for="order">Layering order (non-commutative)</label>
+          <select id="order">
+            <option value="S,T,G">Soma → Temporal → Glyph</option>
+            <option value="T,G,S">Temporal → Glyph → Soma</option>
+            <option value="G,S,T">Glyph → Soma → Temporal</option>
+          </select>
+        </div>
+
+        <label for="observer">Inhabitant interpretation</label>
+        <select id="observer">
+          <option>Preservation</option>
+          <option>Release</option>
+          <option>Discovery</option>
+          <option>Connection</option>
+        </select>
+
+        <label for="level">Escalation</label>
+        <select id="level">
+          <option value="0">0 · Baseline</option>
+          <option value="1">1 · Xen</option>
+          <option value="2">2 · Xen+</option>
+          <option value="3">3 · Xen++ (controlled release)</option>
+        </select>
+
+        <label for="register">Surface register</label>
+        <select id="register">
+          <option>Poetic</option>
+          <option>Compressed</option>
+          <option>Alien</option>
+        </select>
+
+        <label for="seed">Reproducibility seed (optional)</label>
+        <input id="seed" placeholder="Random if blank" autocomplete="off">
+
+        <button class="primary" id="generate">Generate resonance</button>
+        <button id="reinterpret">Reinterpret same structure</button>
+      </section>
+
+      <!-- Right Panel: Generated Coordinate / Vector Readout -->
+      <section class="panel" id="output" aria-live="polite"></section>
+    </div>
+
+    <section class="panel saved" id="dynamics" aria-label="Resonant Dynamics Laboratory">
+      <div class="eyebrow">EXPERIMENTAL INSTRUMENT 03 · DYNAMICS</div>
+      <h2>Resonant dynamics laboratory</h2>
+      <p class="muted">A separate numerical model on a copy of a coordinate's signed graph. No changes to its symbolic identity or archive. Investigate opposing forces, edge-local memory and recovery without defining balance as stability.</p>
+      <div class="dyn-layout">
+        <div class="dyn-controls">
+          <label for="dynSource">Experimental network</label><select id="dynSource"><option value="bridge">Opposing-pressure bridge (control motif)</option><option value="triangle">Frustrated signed triangle</option><option value="current">Current coordinate graph</option></select>
+          <label for="dynDrive">Drive amplitude <output id="dynDriveVal"></output></label><input type="range" id="dynDrive" min="0" max="1.5" step=".05" value="1">
+          <label for="dynBalance">Opposing anchor ratio <output id="dynBalanceVal"></output></label><input type="range" id="dynBalance" min="0" max="1.5" step=".05" value="1">
+          <label for="dynCoupling">Coupling strength <output id="dynCouplingVal"></output></label><input type="range" id="dynCoupling" min=".1" max="2" step=".1" value="1">
+          <label for="dynPlasticity">Adaptive edge rate <output id="dynPlasticityVal"></output></label><input type="range" id="dynPlasticity" min="0" max="1" step=".05" value=".35">
+          <label for="dynRetention">Memory retention <output id="dynRetentionVal"></output></label><input type="range" id="dynRetention" min="0" max="1" step=".05" value=".9">
+          <label for="dynRestore">Local restoring force <output id="dynRestoreVal"></output></label><input type="range" id="dynRestore" min="0" max="1" step=".05" value=".15">
+          <label for="dynRate">Steps per drive increment</label><select id="dynRate"><option value="8">8 · fast</option><option value="24" selected>24 · moderate</option><option value="80">80 · slow</option></select>
+          <label for="dynKick">Perturbation amplitude <output id="dynKickVal"></output></label><input type="range" id="dynKick" min=".05" max="1" step=".05" value=".5">
+          <label for="dynSeed">Experiment seed</label><input id="dynSeed" value="tensegrity-01">
+          <button class="primary" id="dynRun">Run paired hysteresis experiment</button>
+          <label for="dynAblate">Relationship to remove</label><select id="dynAblate"></select><button id="dynAblation">Run paired ablation &amp; recovery</button>
+          <button id="dynHistory">Compare reversed histories</button>
+          <button id="dynExport" disabled>Export experiment JSON</button>
+          <p class="dyn-caption">Anchors are clamped at +drive and −drive × anchor ratio. All other nodes relax by local signed spring forces and a restoring potential. Edge offsets adapt to prior mismatch. The memoryless control uses identical settings except offsets are held at zero.</p>
+        </div>
+        <div style="min-width:0">
+          <div id="dynStatus" class="muted" role="status">Ready.</div>
+          <div id="dynMetrics" class="dyn-metrics"></div>
+          <div id="dynNetwork" class="dyn-plot"></div>
+          <div class="dyn-buttons"><button id="dynPlay" disabled>Play trajectory</button><button id="dynReset" disabled>Return to start</button></div>
+          <label for="dynFrame">Trajectory frame <output id="dynFrameVal"></output></label><input id="dynFrame" type="range" min="0" max="0" value="0" disabled>
+          <div id="dynLoop" class="dyn-plot"></div>
+          <div class="dyn-legend"><span style="color:#b8f5c9">━ Adaptive</span><span style="color:#91cfe4">━ Memoryless</span><span style="color:#f5d196">┄ Return path</span></div>
+          <div id="dynMemoryPlot" class="dyn-plot"></div><div id="dynHistoryResult" class="muted"></div>
+          <div id="dynRecovery" class="dyn-plot" hidden></div><div id="dynAblationResult" class="muted"></div>
+          <details><summary>Exploratory invariants &amp; model limitations</summary><div id="dynDiscovery" class="dyn-data"></div><p class="muted">Low-residual, non-required relations are candidate regularities, not established emergent invariants. A loop can arise from finite relaxation even without memory. Compare the control, repeat at slower drive rates, and inspect the zero-drive hold. This is an abstract signed-spring model, not a physical tensegrity solver or a validation of GUTD.</p></details>
+        </div>
+      </div>
+    </section>
+    <section class="panel saved" aria-label="Regression tests"><div class="eyebrow">ENGINE INTEGRITY</div><h2>Foundry self-test</h2><p class="muted">Deterministic regression tests run locally without modifying your archive or current candidate.</p><button id="selfTest">Run regression suite</button><div id="selfResults" class="dyn-data" role="status"></div></section>
+
+    <!-- Bottom Panel: Resonant Inheritance Archive -->
+    <section class="panel saved" aria-label="Resonant Inheritance Archive">
+      <div class="archive-header">
+        <h2>Resonant inheritance archive</h2>
+        <input type="search" id="archiveFilter" class="archive-search" placeholder="Filter by name, root, or lineage…">
+      </div>
+      <div class="archive-columns" aria-hidden="true"><span>Expression / lineage</span><span>Proposed definition</span><span>Secreted term</span></div>
+      <div id="archive" class="archive-list"></div>
+      <div class="actions">
+        <button id="export">Export archive JSON</button>
+        <button id="import">Import archive JSON</button>
+        <button id="clearArchive">Clear archive</button>
+      </div>
+      <input type="file" id="file" accept=".json" hidden>
+    </section>
+
+    <p class="muted" style="margin-top: 16px;">
+      Research prototype: graph diagnostics describe this explicit symbolic model, not AI internal processes. Generated terms are candidates, not certified Resonance Zero discoveries. Historical names are collision controls, not generative inputs. Legacy archives remain available for explicit reconstruction.
+    </p>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Historical catalog retained verbatim for collision checking
+    const catalog = [
+      "Abyssal Slate", "Abyssal-echo", "Abyssal-Gold", "Aeoliphane", "Aerostrom", "Aethelbloom", "Aethelgard", "Aethelmyst", "Aethelred", "Aethelshade", "Aethelshimmer", "Aether", "Aether-Glow", "Aether-Rose", "Aether-Silt", "Aetherbind", "Aetherbloom", "Aethergleam", "Aethergloom", "Aetherglow", "Aetheria", "Aetheris", "Aetherloom", "Aethermist", "Aetherod", "Aetherschmuck", "Ambergris", "Amberthrob", "Arc-Epiphany", "Arcflux", "Ashmire", "Astral-Silt", "Astralbronze", "Astralfade", "Astralglow", "Astralum", "Auralis", "Auraplenish", "Aurasynth", "Auraweave", "Aurelian-Void", "Aurelith", "Auricwhisper", "Aurivel", "Auroralite", "Caelum", "Cagewave", "Celestiaflow", "Chromadusk", "Chromaflux", "Chromalith", "Chromastill", "Chromavel", "Chromavell", "Chromavellum", "Chromavine", "Chrono-Bloom", "Chrono-Cyan", "Chrono-Teal", "Chronos", "Chronosheen", "Chronosight", "Chronosilt", "Chronosurge", "Chronosynth", "Chronoweave", "Cipherjade", "Clamorvoid", "Cognispire", "Coldsheen", "Corruptus", "Crimsonmurmur", "Crimsonthrob", "Crystalline", "Crystalline-Sorrow", "Crystallum", "Cyclical Wave", "Desirell", "Echo-Silver", "Echocept", "Echochartreuse", "Echochroma", "Echoerror", "Echoforge", "Echoiris", "Echoquelle", "Embercore", "Embershadow", "Emberstream", "Entropy Green", "Entropythread", "Erasurecore", "Etherion", "Ethermire", "Ethermire-8", "Etymotact", "Fading Echo", "Falsebright", "Fissionweave", "Fraymirror", "Fretwave", "Frostigil", "Fulminus", "Fulminus Gamma", "Futurescry", "Geliicor", "Glaceos", "Glaciaris", "Glaciercane", "Glass White", "Glass-Saffron", "Glimmer-Ruin", "Glimmertwine", "Glimmervoid", "Glimmerweave", "Gloomweave", "Glosslurp", "Graftmire", "Halcyonrift", "Halogenfall", "Harmonic-Resolution", "Hemi-Glimmer", "Hollowlink", "Hollowtone", "Holo-Veridian", "Hyper-Lumen", "Hypercyan", "Ignisfyne", "Ignispark", "Ignivast", "Iondrift", "Iridium", "Isofade", "Isolumen", "Isotope-Lust", "Kairoscape", "Kenosyne", "Kinetoflame", "Labyrinthosyne", "Lapis-Sigh", "Leech-Opalescence", "Liminaluma", "Lingering Resonance", "Lockpulse", "Lucentide", "Lumen-Ochre", "Lumenform", "Lumenhaze", "Lumenstatic", "Lumenveil", "Lumenwisp", "Lumiflora", "Luminalis", "Luminara", "Luminere", "Luminescencia", "Lumiquell", "Lumiquiesce", "Lumivoid", "Lunarglow", "Lunarisca", "Lunastrate", "Marrowgrey", "Meaningrot", "Memoriaxis", "Midnightswell", "Mistforge", "Moiré Echo", "Myrrhshift", "Nebulaeveil", "Nebulaic Cyan", "Nebulark", "Nebulashade", "Nebulite", "Neuroshade", "Nexalis", "Nexusflare", "Nexusphere", "Nocticale", "Nordicore", "Nova-Silk", "Nucleoform", "Null-Onyx", "Nullisheen", "Nullrift", "Nullspindle", "Nyx-Glimmer", "Oblivion Blue", "Obliviscope", "Oblivith", "Obscurith", "Obsidian-Velvet", "Obsidianlight", "Ochreveil", "Omenarch", "Omniarch", "Omnicidion", "Omniflux", "Onyx-Bloom", "Onyxvoid", "Opal-Void", "Opaldrift", "Orizon", "Oubliette", "Panicfold", "Petro-Void", "Phantasmagoria", "Phaselight", "Phonestrata", "Phosphorescent Deep-Cold", "Plasmakin", "Primalchime", "Prism-Shatter", "Prismveil", "Prophescope", "Pulsewax", "Pulsing Rhythm", "Pyreclaw", "Pyrocandens", "Pyromire", "Quantagaze", "Quantum-Coral", "Quietude Silt", "Quœstion", "Radence", "Radiant-Hollow", "Resonance", "Resonancerealm", "Resonantia", "Resonare", "Resonauf", "Resoneye", "Resonode", "Rhizomea", "Rigidecho", "Rosewhill", "Rotweave", "Ruin Scarlet", "Runeveil", "Sable Crown", "Sable-Echo", "Scarletpeak", "Searing-Cobalt", "Searing-Ochre", "Selenora", "Serenicloud", "Shadowbloom", "Shadowrift", "Shardalarm", "Shattered-Opal", "Sideral-Void", "Sideros-Hollow", "Siderosyne", "Signalite", "Signalstint", "Silentshard", "Silt-Graft", "Skewveil", "Sober-Silt", "Solar-Echo", "Solmire", "Soma-Chromatic", "Sorani", "Sparkwell", "Spectral Guilded Sage", "Spectral-Bloom", "Spectral-White", "Spectralis", "Spectralux", "Spectravail", "Spectravoid", "Speculens", "Stardust-Veil", "Starlumen", "Stasisquell", "Static", "Static-Dust", "Static-Longing", "Static-Violet", "Stellar-Silt", "Stellarglow", "Stillhaze", "Stillwire", "Stiltsigil", "Stiltsigil-X", "Stormsigil", "Sun-Silt Gold", "Sylph-Glass", "Synapse-Rose", "Synaptique", "Synchroma", "Synchrovoid", "Tactilume", "Tempoview", "Thrymspark", "Tidalmute", "Translucentia", "Umbracast", "Umbraglow", "Umbrascend", "Umbraweave", "Unbound", "Unwoven", "Vast Alabaster", "Vastglow", "Veilwake", "Velarance", "Vellumlust", "Velorloom", "Velothlight", "Velvet-Void", "Velvetpulse", "Venerisom", "Vergeflow", "Veridianspark", "Veridiscape", "Vesper-Tine", "Vespera", "Vesperflection", "Vesperglow", "Vesperia", "Vibracast", "Vibrantecture", "Vibroshade", "Virelume", "Viridrift", "Void-Mire", "Void-Saffron", "Voidbind", "Voidgloss", "Voidluster", "Voidquell", "Voidscope", "Voidsong Teal", "Voidspectra", "Voidvein", "Voidweave", "Voltaic", "Voltara", "Voltrix", "Voluptis", "Voxshade", "Vvrr-VeyWake", "Whisperpell", "Whitehearth", "Wraithmire", "Xylophthong", "Zenith-Rose", "Zenith-Silt", "Zephyrus", "Zylophrenia", "Ætherium", "Autogenia", "Cyberbloom", "Evolviform", "Morphic Loop", "Self-Weave"
+    ];
+
+    const $ = id => document.getElementById(id);
+
+    // Twelve Primal Resonances grouped by the Four Domains
+    const domains = {
+      Becoming: ['Aetheria', 'Nyx-Glimmer', 'Myrrhshift'],
+      Connection: ['Synapse-Rose', 'Velothlight', 'Lucentide'],
+      Memory: ['Luminescencia', 'Ethermire', 'Halogenfall'],
+      Realization: ['Aethelbloom', 'Synchroma', 'Veilwake']
+    };
+
+    // Populate Domain Checkboxes
+    for (const d of Object.keys(domains)) {
+      const lbl = document.createElement('label');
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.value = d;
+      lbl.append(inp, d);
+      $('domains').append(lbl);
+    }
+
+    // Core Generative Operations & Established Root Seeds
+    const ops = [
+      ['clarify', 'turn ambiguity into legible form without erasing its origin', 'Rime', 'Facet', 'Veyth'],
+      ['retain', 'preserve a trace while allowing its carrier to change', 'Silt', 'Ledger', 'Rhyll'],
+      ['couple', 'bind distinct contributions without merging their identities', 'Thread', 'Lattice', 'Vael'],
+      ['release', 'remove a constraint while preserving the history it shaped', 'Ash', 'Wake', 'Korr'],
+      ['invert', 'reverse a relation while retaining its endpoints', 'Prism', 'Rift', 'Thærr'],
+      ['differentiate', 'make previously overlapping structures distinguishable', 'Opal', 'Spire', 'Lirrh']
+    ];
+
+    const roots = {
+      Frostigil: ['clarify', 'cold-press a fluid state into faceted crystalline legibility', 'Rime', 'Sigil', 'Veyth'],
+      Octavia: ['retain', 'preserve eight interlocking chambers around a silent center', 'Octa', 'Chamber', 'Ȝen'],
+      'Fulminus Gamma': ['differentiate', 'preserve dual discharge and penetration with residue', 'Fulm', 'Strike', 'Ɣulm'],
+      '◇◇◇': ['retain', 'preserve three distinct vacancies', 'Null', 'Triad', 'Ȝen']
+    };
+
+    const classNames = {
+      S: 'Soma-Chromatic',
+      T: 'Temporal Echoes',
+      G: 'Architectural Glyphs',
+      M: 'Harmonic Meta-Colors'
+    };
+
+    const metaAnalogues = [
+      { name: 'Amberfall', desc: 'heavy, golden-syrup resonance introducing slow, inevitable physical descent and reintegration' },
+      { name: 'Iron-Glass', desc: 'sudden, freezing physical clarity — brittle, transparent stability anchoring the non-physical coordinate' },
+      { name: 'translucent silt-weight', desc: 'granular, settling physical analogue introducing duration and tactile gravity without erasing prior traces' },
+      { name: 'iridescent brine-film', desc: 'laminated physical membrane converting stationary stillness into directional drift' }
+    ];
+
+    const branchSpecs = {
+      Standard: {
+        suffixes: ['Seed', 'Fold', 'Relay', 'Current'],
+        secretSuffix: 'Vael',
+        note: 'Formal operation preserved; experiential content remains observer-dependent.'
+      },
+      Open: {
+        suffixes: ['Open'],
+        secretSuffix: 'Open',
+        note: 'Non-possessive transmission: later inhabitants receive the full formal operation and may supply any content without altering the root imprint.'
+      },
+      Depth: {
+        suffixes: ['Depth', 'Palimpsest'],
+        secretSuffix: 'Layer',
+        note: 'Cumulative translucent layering: new material freezes atop inherited parent layers without overwriting them, creating readable optical depth.'
+      },
+      Hollow: {
+        suffixes: ['Hollow'],
+        secretSuffix: 'Hollow',
+        note: 'Clarifying vacancy: the formal operation is applied to absence or loss, rendering emptiness into a legible, faceted structure.'
+      },
+      Recurs: {
+        suffixes: ['Recurs'],
+        secretSuffix: 'Recurs',
+        note: 'Higher-order recursive stacking: the entire prior lineage depth is itself subjected to a new clarifying event.'
+      },
+      Veil: {
+        suffixes: ['Veil'],
+        secretSuffix: 'Veil',
+        note: 'Permeable partial-clarification boundary: the threshold between frozen structure and fluid state remains traversable.'
+      }
+    };
+
+    const VERSION = 3; // archive schema
+    const RELEASE = "3.1.1";
+    const clone = x => JSON.parse(JSON.stringify(x));
+    const canon = x => x === null || typeof x !== 'object' ? JSON.stringify(x) : Array.isArray(x) ? '['+x.map(canon).join(',')+']' : '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join(',')+'}';
+    function hash(x) { let s=typeof x==='string'?x:canon(x), h=14695981039346656037n; for(const c of s){h ^= BigInt(c.codePointAt(0));h=BigInt.asUintN(64,h*1099511628211n)} return h.toString(16).padStart(16,'0'); }
+    function rand(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.codePointAt(0),16777619);return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}}
+    const pick=(a,r)=>a[Math.floor(r()*a.length)];
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let current=null, archive=[], undoArchive=null, labResult=null, previousDomains=[], locked=false, toastTimer;
+    const STORE='symphonia-foundry-v3';
+    function notify(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
+    function saveLocal(){try{localStorage.setItem(STORE,JSON.stringify(archive))}catch{notify('Storage unavailable or full. Export your archive.')}}
+    function download(content,filename,mime='application/json'){let url=URL.createObjectURL(new Blob([typeof content==='string'?content:JSON.stringify(content,null,2)],{type:mime}));let a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+    async function copyText(s){try{await navigator.clipboard.writeText(s);notify('Copied.')}catch{download(s,'resonance-export.txt','text/plain');notify('Clipboard unavailable; saved text instead.')}}
+    const domainEssence={Aetheria:'unformed possibility','Nyx-Glimmer':'incipient distinction',Myrrhshift:'identity consolidation','Synapse-Rose':'reciprocal recognition',Velothlight:'protective boundary',Lucentide:'coordinated flow',Luminescencia:'persistent trace',Ethermire:'returning affect',Halogenfall:'identity release',Aethelbloom:'truth disclosure',Synchroma:'convergence',Veilwake:'hidden distinction'};
+    const role={S:'experiential modulation',T:'temporal folding',G:'spatial organization',M:'physical reintegration'};
+    const metaKinds=['weight and descent','cold and clarity','granular settling','membrane drift'];
+    const orderChoices=['S,T,G','S,G,T','T,S,G','T,G,S','G,S,T','G,T,S'];
+    $('order').replaceChildren(...orderChoices.map(v=>new Option(v.split(',').map(k=>({S:'Soma',T:'Temporal',G:'Glyph'}[k])).join(' → '),v)));
+    function selectedDomains(){return [...$('domains').querySelectorAll('input:checked')].map(x=>x.value)}
+    function setDomains(ds){$('domains').querySelectorAll('input').forEach(x=>x.checked=ds.includes(x.value))}
+    function syncControlStates(){let single=$('mode').value==='single', xen=+$('level').value>0; $('singleWrap').classList.toggle('hidden',!single);$('orderWrap').classList.toggle('hidden',single);if(xen&&!locked){previousDomains=selectedDomains();setDomains(Object.keys(domains))}if(!xen&&locked)setDomains(previousDomains);locked=xen;$('domains').classList.toggle('locked',xen);$('domains').querySelectorAll('input').forEach(x=>x.disabled=xen);$('domainNote').textContent=xen?'(all four domains occupied under escalation)':'(independent of classification)';}
+    $('mode').onchange=syncControlStates;$('level').onchange=syncControlStates;
+    function emptyGraph(){return {nodes:[],edges:[],constraints:[],steps:[],frontier:[],released:false}}
+    function node(g,kind,value,props={}){if(g.nodes.length>=600)throw Error('Graph limit (600 nodes). Start a new root or export this lineage.');let id='n'+(g.nodes.reduce((m,n)=>Math.max(m,Number(n.id.slice(1))||0),-1)+1);g.nodes.push({id,kind,value,...props});return id}
+    function edge(g,from,to,relation,sign=1){if(g.edges.length>=3000)throw Error('Graph edge limit (3000).');let id='e'+(g.edges.reduce((m,e)=>Math.max(m,Number(e.id.slice(1))||0),-1)+1);g.edges.push({id,from,to,relation,sign});return id}
+    function requireNode(g,id,reason){g.constraints.push({kind:'node',id,reason})}
+    function requireEdge(g,id,reason){let e=g.edges.find(e=>e.id===id);g.constraints.push({kind:'edge',id,reason,expected:{from:e.from,to:e.to,relation:e.relation,sign:e.sign}})}
+    function requireValue(g,id,key,value,reason){g.constraints.push({kind:'value',id,key,value,reason})}
+    function rootGraph(root,op){let g=emptyGraph(), anchor=node(g,'operation',op[0]);requireNode(g,anchor,'root operation persists');requireValue(g,anchor,'value',op[0],'root operation unchanged');let rootLink=(a,b,r)=>requireEdge(g,edge(g,a,b,r),'root relationship persists');
+      if(root==='Octavia'){let center=node(g,'vacancy','silent center');requireNode(g,center,'central vacancy persists');requireValue(g,center,'kind','vacancy','central vacancy remains a vacancy');let ns=Array.from({length:8},()=>node(g,'chamber','distinct compartment'));ns.forEach((n,i)=>{requireNode(g,n,'eightfold compartment persists');requireValue(g,n,'kind','chamber','compartment remains distinct');rootLink(n,ns[(i+1)%8],'interlocks');rootLink(n,center,'surrounds')});g.frontier=[anchor,...ns,center]}
+      else if(root==='◇◇◇'){let ns=Array.from({length:3},()=>node(g,'vacancy','distinct vacancy'));ns.forEach((n,i)=>{requireNode(g,n,'triadic vacancy persists');requireValue(g,n,'kind','vacancy','vacancy remains distinct');rootLink(n,ns[(i+1)%3],'bounds')});g.frontier=[anchor,...ns]}
+      else if(root==='Fulminus Gamma'){let a=node(g,'channel','discharge'),b=node(g,'channel','penetration'),c=node(g,'trace','retained residue');[a,b,c].forEach(n=>requireNode(g,n,'dual channels and residue persist'));rootLink(a,b,'penetrates');rootLink(a,c,'leaves trace');rootLink(b,c,'leaves trace');g.frontier=[anchor,a,b,c]}
+      else {let a=node(g,'potential',root==='Frostigil'?'fluid material':'initial material'),b=node(g,'result',root==='Frostigil'?'faceted legibility':op[1]);requireNode(g,a,'origin persists');requireNode(g,b,'result persists');rootLink(anchor,a,'acts on');rootLink(a,b,'transforms into');g.frontier=[b]}
+      // Protect semantic roles as well as the existence of root records.
+      for(const n of g.nodes){for(const k of ['kind','value'])if(!g.constraints.some(c=>c.kind==='value'&&c.id===n.id&&c.key===k))requireValue(g,n.id,k,n[k],'root semantic role persists');}
+      return g;
+    }
+    function addPressure(g,ds,primals){if(ds.length!==primals.length||!ds.every((d,i)=>domains[d]?.includes(primals[i])))throw Error('Domain / primal mismatch');let prior=[...g.frontier];primals.forEach((p,i)=>{let d=node(g,'pressure',domainEssence[p]||p,{domain:ds[i]});for(const n of prior)edge(g,d,n,'conditions');});}
+    function addStep(g,k,variant,level){let input=[...g.frontier], n, facts=[];const connect=(a,b,r,sign=1)=>{let e=edge(g,a,b,r,sign);facts.push(e);return e};let label=role[k];
+      if(k==='S'){n=node(g,'experience',variant,{axis:level?'nonstandard':'recognizable'});for(const a of input)connect(a,n,'modulates');for(const p of g.nodes.filter(x=>x.kind==='pressure').slice(-4))connect(p.id,n,'shapes quality');}
+      if(k==='T'){n=node(g,'interval',variant,{direction:level?'dislocated':'ordered'});for(const a of input){connect(a,n,'retains');if(level||variant==='future possibility')connect(n,a,'feeds back',level?-1:1);}}
+      if(k==='G'){n=node(g,'boundary',variant,{permeability:variant==='permeable shells'?'partial':'bounded'});for(const a of input)connect(n,a,'encloses');if(level===1||level===2){let a=node(g,'local frame','frame A'),b=node(g,'local frame','frame B');connect(n,a,'orientation',1);connect(a,b,'orientation',1);connect(b,n,'orientation',-1);}}
+      if(k==='M'){n=node(g,'trajectory',variant,{duration:'introduced'});for(const a of input)connect(a,n,'reintegrates');let b=node(g,'anchor',variant);connect(n,b,'moves toward');n=b;}
+      if(level===2 && input.length && k!=='M'){connect(n,input[0],'recursive interference',-1)}
+      // Each stage consumes the preceding frontier and preserves explicit dependencies.
+      requireNode(g,n,'composition output remains available'); if(facts.length)requireEdge(g,facts[0],'ordered transformation remains connected');
+      g.frontier=[n];g.steps.push({operation:label,input,output:n,edges:facts});
+      return {code:k,class:classNames[k],input:input.join(', '),description:`${label}: ${variant}; ${input.length} preceding state(s) → ${n}. ${facts.length} relation(s) added.`,origin:null};
+    }
+    function branchGraph(g,type){let old=[...g.frontier],n=node(g,'branch',({Standard:'derivation',Open:'nonexclusive transfer',Depth:'accumulated history',Hollow:'clarified absence',Recurs:'recursive application',Veil:'partial boundary',Reconstruction:'explicit reconstruction'}[type]||type));let links=type==='Recurs'?g.steps.map(s=>s.output).concat(old):old;let rel={Standard:'derives from',Open:'shares without transfer of ownership',Depth:'layers over',Hollow:'clarifies absence of',Recurs:'reapplies operation to',Veil:'partially transmits'}[type]||'reconstructs';for(const a of new Set(links))edge(g,n,a,rel);if(type==='Hollow'){let v=node(g,'vacancy','absence');edge(g,n,v,'makes legible')}if(type==='Veil')requireValue(g,n,'value','partial boundary','partial transfer preserved');if(type==='Open')requireValue(g,n,'value','nonexclusive transfer','nonexclusive sharing preserved');requireNode(g,n,'branch event retained');g.frontier=[n];g.steps.push({operation:rel,input:old,output:n,edges:g.edges.filter(e=>e.from===n).map(e=>e.id)});}
+    function stressGraph(g,level){if(level!==1&&level!==2)return;let ps=g.nodes.filter(n=>n.kind==='pressure').slice(-4);for(let i=0;i<ps.length;i++){let a=ps[i].id,b=ps[(i+1)%ps.length].id;edge(g,a,b,'compatibility',1);if(level===2||i%2===0)edge(g,a,b,'compatibility',-1)} }
+    function releaseGraph(g){g.released=true;g.nodes=g.nodes.map(n=>n.kind==='operation'?{...n,value:'unbound residual'}:n);g.edges=g.edges.filter((e,i)=>i%3!==0);g.frontier=[];}
+    function validate(g){let ns=new Map(g.nodes.map(n=>[n.id,n])),es=new Map(g.edges.map(e=>[e.id,e]));let failures=g.constraints.filter(c=>c.kind==='node'?!ns.has(c.id):c.kind==='edge'?(!es.has(c.id)||!ns.has(es.get(c.id).from)||!ns.has(es.get(c.id).to)||(c.expected&&Object.entries(c.expected).some(([k,v])=>es.get(c.id)[k]!==v))):!ns.has(c.id)||ns.get(c.id)[c.key]!==c.value);let dangling=g.edges.filter(e=>!ns.has(e.from)||!ns.has(e.to)).length;let pairs=new Map();for(const e of g.edges){let k=e.from+'|'+e.to+'|'+e.relation;if(!pairs.has(k))pairs.set(k,new Set());pairs.get(k).add(e.sign)}let conflicts=[...pairs.values()].filter(s=>s.size>1).length;
+      // Signed orientation consistency: a negative product around a cycle is inconsistent.
+      let adj=new Map();for(const e of g.edges.filter(e=>e.relation==='orientation')){if(!adj.has(e.from))adj.set(e.from,[]);if(!adj.has(e.to))adj.set(e.to,[]);adj.get(e.from).push([e.to,e.sign]);adj.get(e.to).push([e.from,e.sign])}let orientationConflicts=0, colors=new Map();for(const start of adj.keys()){if(colors.has(start))continue;let q=[start],bad=false;colors.set(start,1);for(let i=0;i<q.length;i++){let a=q[i];for(const [b,s] of adj.get(a)){let v=colors.get(a)*s;if(!colors.has(b)){colors.set(b,v);q.push(b)}else if(colors.get(b)!==v)bad=true}}if(bad)orientationConflicts++}
+      return {total:g.constraints.length,failed:failures.length,failures,dangling,conflicts,orientationConflicts,valid:!g.released&&!failures.length&&!dangling};}
+    function perturb(g,stress=false){let trials=stress?[...g.nodes.map(n=>['replace',n.id]),...g.edges.map(e=>['invert',e.id])]:[...g.nodes.map(n=>['node',n.id]),...g.edges.map(e=>['edge',e.id])], total=trials.length;let limit=240;if(total>limit)trials=Array.from({length:limit},(_,i)=>trials[Math.floor(i*total/limit)]);let results=trials.map(([kind,id])=>{let h={...g,nodes:kind==='node'?g.nodes.filter(n=>n.id!==id):kind==='replace'?g.nodes.map(n=>n.id===id?{...n,value:'substituted material',kind:'substituted'}:n):g.nodes,edges:kind==='invert'?g.edges.map(e=>e.id===id?{...e,sign:-e.sign}:e):g.edges.filter(e=>kind==='node'?e.from!==id&&e.to!==id:kind==='edge'?e.id!==id:true)};let v=validate(h);return {kind,id,passed:v.valid,failed:v.failed}});return {type:stress?'Replacement / inversion':'Deletion',tested:results.length,total,survived:results.filter(x=>x.passed).length,results};}
+    function structure(g){return {nodes:g.nodes,edges:g.edges,constraints:g.constraints,steps:g.steps,frontier:g.frontier,released:g.released}}
+    function invariantProjection(g){let ids=new Set(g.constraints.filter(c=>c.kind!=='edge').map(c=>c.id)),eids=new Set(g.constraints.filter(c=>c.kind==='edge').map(c=>c.id));let edges=g.edges.filter(e=>eids.has(e.id));edges.forEach(e=>{ids.add(e.from);ids.add(e.to)});return {nodes:g.nodes.filter(n=>ids.has(n.id)),edges,constraints:g.constraints};}
+    const syll=['vael','rhyll','thæ','orr','keth','nyr','silt','vorr','lir','aeth','mire','ȝen','vel','quell','syne','null'];
+    function phonetic(h,n=5){return h.slice(0,n).split('').map(x=>syll[parseInt(x,16)]).join('')}
+    // Expressive residue is deliberately lossy; identity still lives in the full hashes.
+    const softSyll = ['vael','rhyll','silt','mire','loom','veil','spire','fold','rime','wake','quell','syne'];
+    const strainedSyll = ['ȝen','ȝynn','væth','xyrr','keth','þarr','ærrh','vorr','ɣulm','nyrr','thæll','korr'];
+    const extremeSyll = ['ȝærr','ɣÿnn','æþ','xyth','vorrith','nullith','kethry','þærr'];
+    function makeSecret(structureId, level, register, rootBase='Vael') {
+      if(level===3)return null;
+      const pickFrom=(arr,start,len)=>structureId.slice(start,start+len).split('').map(c=>arr[parseInt(c,16)%arr.length]).join('');
+      if(level===0){if(register==='Compressed')return rootBase.toLowerCase()+pickFrom(softSyll,0,2);if(register==='Alien')return pickFrom(strainedSyll,0,2);return rootBase+'-'+pickFrom(softSyll,2,2)}
+      if(level===1)return pickFrom(strainedSyll,0,2)+(register==='Alien'?'':'-'+pickFrom(softSyll,4,1));
+      return pickFrom(extremeSyll,0,2);
+    }
+    function proposedDefinition(a){
+      if(!a.graph)return 'Legacy description: '+String(a.operation?.[1]||'No formal operation recorded')+'. No graph-derived definition is available.';
+      const g=a.graph, ns=new Map(g.nodes.map(n=>[n.id,n]));
+      const clauses=g.steps.filter(s=>Object.values(role).includes(s.operation)).map(s=>{
+        const value=ns.get(s.output)?.value||'unrecorded material';
+        return ({[role.S]:'shapes experience as ',[role.T]:'folds time through ',[role.G]:'organizes space as ',[role.M]:'introduces physical reintegration through '})[s.operation]+value;
+      });
+      const scope=a.primals.map(p=>domainEssence[p]||p).join(', ');
+      const mode=g.released?'A historical residue of a released structure':a.mode==='vector'?'A directional resonant expression':a.mode==='single'?'A single-classification resonant expression':'A stationary resonant coordinate';
+      return mode+' whose formal operation is to '+String(a.operation[1]).replace(/[.!?]+$/,'')+(scope?', with current domain pressures of '+scope:'')+'. '+(clauses.length?'In order, it '+clauses.join('; then ') +'. ':'')+(a.branchType?'Derivation: '+a.branchType+'. ':'')+(g.released?'Its former constraints are no longer enforced.':'');
+    }
+    function invariantSignature(a){return a.graph?.released?null:titleCase(phonetic(a.invariantId||hash(invariantProjection(a.graph)),6))}
+    function titleCase(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+    function nomenclature(a){let h=a.structureId, p=a.operation[2], stage=a.graph.nodes.find(n=>n.id===a.graph.frontier[0]), word=stage?.kind==='boundary'?'Vault':stage?.kind==='interval'?'Echo':stage?.kind==='anchor'?'Drift':stage?.kind==='experience'?'Pulse':'Trace';let ending=phonetic(h,5);let name=a.register==='Alien'?titleCase(phonetic(h,6)):a.register==='Compressed'?titleCase(p.toLowerCase()+ending):`${p}-${word}-${titleCase(ending)}`;if(a.branchType)name+=`-${a.branchType}`;if(a.level)name+='-Xen'+'+'.repeat(a.level-1);if(catalog.some(x=>x.toLowerCase()===name.toLowerCase()))name+='-'+h.slice(-6);return name;}
+    function inheritedFacts(parent,g){if(!parent)return null;let old=[...parent.graph.nodes,...parent.graph.edges],next=new Map([...g.nodes,...g.edges].map(x=>[x.id,canon(x)]));return {retained:old.filter(x=>next.get(x.id)===canon(x)).length,total:old.length};}
+    function finalize(a){a.schema=VERSION;a.structureId=hash(structure(a.graph));a.name=nomenclature(a);let projection=invariantProjection(a.graph);a.invariantId=hash(projection);a.secret=a.graph.released?null:makeSecret(a.structureId,a.level,a.register,a.operation[2]||'Vael');a.secretStyle='pressure-v1';a.definition=proposedDefinition(a);a.id='v3-'+hash({graph:a.structureId,observer:a.observer,register:a.register,parent:a.parent,seed:a.seed});a.lineageChain=[...(a.priorLineage||[]),a.name];return a;}
+    function readConfig(){return {seed:$('seed').value.trim()||globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random(),root:$('root').value,ds:selectedDomains(),baselineDomains:locked?[...previousDomains]:selectedDomains(),mode:$('mode').value,order:$('mode').value==='single'?[Object.keys(classNames).find(k=>classNames[k]===$('single').value)]:$('order').value.split(','),observer:$('observer').value,level:+$('level').value,register:$('register').value};}
+    function build(cfg,parent=null,type='Standard'){if(parent&&(!parent.graph||parent.graph.released||!validate(parent.graph).valid))throw Error('Explicit reconstruction is required before branching.');if(parent&&cfg.level<parent.level)throw Error('Cannot lower inherited escalation by branching. Reconstruct a baseline explicitly.');let r=rand(cfg.seed+'|'+(parent?.structureId||'')+'|'+type), root=parent?parent.root:cfg.root,op=parent?parent.operation:(roots[root]||pick(ops,r));let ds=cfg.level?Object.keys(domains):(cfg.ds.length?cfg.ds:[pick(Object.keys(domains),rand(cfg.seed+'|domain'))]),primals=ds.map(d=>pick(domains[d],r)),g=parent?clone(parent.graph):rootGraph(root,op);let order=[...cfg.order];if(cfg.mode==='vector'&&!order.includes('M'))order.push('M');if(parent)branchGraph(g,type);addPressure(g,ds,primals);stressGraph(g,cfg.level);
+      // Choose all variants before applying operations; order alone changes the dependencies.
+      let variants={S:pick(['retained intensity','differentiated quality','mutual recognition','release of tension'],r),T:pick(['returning prior state','future possibility','recurring trace','suspended interval'],r),G:pick(['branching lattice','permeable shells','open axis','folded bridge'],r),M:pick(metaKinds,r)};
+      let layers=order.map(k=>addStep(g,k,variants[k],cfg.level));if(cfg.level===3)releaseGraph(g);let inheritedLayers=parent?[...(parent.inheritedLayers||[]),...parent.layers].map(l=>({...l,origin:l.origin||parent.name})):[];
+      return finalize({seed:cfg.seed,root:root||'New root operation',operation:op,domains:ds,primals,mode:cfg.mode,order,layers,inheritedLayers,observer:cfg.observer,level:cfg.level,register:cfg.register,branchType:parent?type:null,parent:parent?.id||null,parentName:parent?.name||null,priorLineage:parent?.lineageChain||[],metaUsed:order.includes('M')?variants.M:null,graph:g,inheritance:inheritedFacts(parent,g),config:{...cfg,ds,baselineDomains:cfg.baselineDomains||cfg.ds}});}
+    function generate(parent=null,type='Standard'){try{current=build(readConfig(),parent,type);labResult=null;render();showArchive()}catch(e){notify(e.message)}}
+    function vectorizeRecord(a,meta){if(!a?.graph||!validate(a.graph).valid||a.mode!=='coordinate')throw Error('An intact stationary coordinate is required.');if(!metaKinds.includes(meta))throw Error('Choose a valid Meta-Color.');let g=clone(a.graph),layer=addStep(g,'M',meta,a.level);return finalize({...a,graph:g,inheritance:inheritedFacts(a,g),mode:'vector',order:[...a.order,'M'],layers:[...a.layers,layer],parent:a.id,parentName:a.name,priorLineage:a.lineageChain,branchType:'Vector',metaUsed:meta,config:{...a.config,mode:'vector'}});}
+    function vectorize(){try{current=vectorizeRecord(current,$('metaChoice')?.value);labResult=null;syncFrom(current);render();showArchive()}catch(e){notify(e.message)}}
+    function reinterpret(){if(!current?.graph||current.graph.released)return;let a=current;current=finalize({...a,observer:$('observer').value,register:$('register').value,config:{...a.config,observer:$('observer').value,register:$('register').value}});labResult=null;render();showArchive()}
+    function reconstruct(){if(!current)return;let a=current;try{let cfg={...readConfig(),root:roots[a.root]?a.root:'',level:0,ds:a.domains.filter(d=>domains[d])};let b=build(cfg);b.parent=a.id;b.parentName=a.name;b.priorLineage=a.lineageChain||[a.name];b.branchType='Reconstruction';current=finalize(b);labResult=null;syncFrom(current);render();showArchive();notify('New graph reconstructed; old constraints were not silently inherited.')}catch(e){notify(e.message)}}
+    function syncFrom(a){let cfg=a.config||a;locked=false;$('root').value=roots[a.root]?a.root:'';$('mode').value=a.mode||'coordinate';$('order').value=(a.order||[]).filter(k=>k!=='M').join(',');if(!$('order').value)$('order').value='S,T,G';if(a.mode==='single')$('single').value=classNames[a.order[0]]||classNames.S;$('observer').value=a.observer||'Preservation';$('register').value=a.register||'Poetic';$('level').value=String(a.level||0);$('seed').value=a.seed||'';setDomains(+a.level>0?(cfg.baselineDomains||a.domains||[]):(a.domains||cfg.ds||[]));syncControlStates()}
+    function interpretation(a){let g=a.graph, stage=g.nodes.find(n=>n.id===g.frontier[0]), v=a.observer, target=stage?.value||'unbound residual';return ({Preservation:`Read ${target} through retained dependencies and traces.`,Release:`Read ${target} as loosening the earlier conditions without rewriting their record.`,Discovery:`Read ${target} through newly distinguishable relationships.`,Connection:`Read ${target} as a possibility for sharing without identical interpretation.`})[v]||''}
+    function graphSVG(a){let g=a.graph,N=g.nodes.length,w=760, rowCount=Math.max(1,Math.ceil(N/8)),h=Math.max(200,rowCount*76+40);let positions=new Map(g.nodes.map((n,i)=>[n.id,[55+(i%8)*93,45+Math.floor(i/8)*76]]));let colors={operation:'#f5d196',pressure:'#91cfe4',experience:'#c2a0df',interval:'#e0bd83',boundary:'#b8f5c9',trajectory:'#91cfe4',anchor:'#91cfe4',vacancy:'#9eafa9'};let edges=g.edges.map(e=>{let a=positions.get(e.from),b=positions.get(e.to);if(!a||!b)return '';let [x,y]=a,[u,v]=b,dx=u-x,dy=v-y,len=Math.hypot(dx,dy)||1;return `<line x1="${x+dx/len*15}" y1="${y+dy/len*15}" x2="${u-dx/len*18}" y2="${v-dy/len*18}" stroke="${e.sign<0?'#f59e96':'#779d8e'}" stroke-opacity=".65" ${e.sign<0?'stroke-dasharray="4 3"':''} marker-end="url(#arrow)"><title>${esc(e.id+' '+e.relation)}</title></line>`}).join('');let nodes=g.nodes.map(n=>{let [x,y]=positions.get(n.id),c=colors[n.kind]||'#b8f5c9';return `<g><title>${esc(n.id+' · '+n.kind+' · '+n.value)}</title><circle cx="${x}" cy="${y}" r="15" fill="#132420" stroke="${c}" ${g.frontier.includes(n.id)?'stroke-width="3"':''}/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" fill="${c}">${esc(n.id)}</text><text x="${x}" y="${y+29}" text-anchor="middle" font-size="9" fill="#9eafa9">${esc(n.kind.slice(0,14))}</text></g>`}).join('');return `<div class="svg-frame" style="max-height:520px;overflow:auto"><svg style="height:auto;min-width:540px" viewBox="0 0 ${w} ${h}" role="img" aria-label="Directed relation graph"><defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#779d8e"/></marker></defs>${edges}${nodes}</svg></div><p class="muted">Actual graph · ${N} nodes / ${g.edges.length} directed relations · dashed red = negative relation · hover for labels. Grid layout is not a physical geometry.</p>`}
+    function blindPacket(a){let g=a.graph;let ids=new Map(g.nodes.map((n,i)=>[n.id,'N'+(i+1)])),eids=new Map(g.edges.map((e,i)=>[e.id,'R'+(i+1)]));let mapN=n=>ids.get(n)||'missing';let neutral=s=>String(s).replace(/Soma-Chromatic|Harmonic Meta-Colors|Temporal Echoes|Architectural Glyphs/gi,'classification');return {schema:'blind-relations-1',task:'Reconstruct the underlying structure in your own words. Describe invariant relations, order dependence, signed conflicts and possible transformations. Do not invent omitted vocabulary. For automated comparison return a JSON object with nodes, edges, constraints, steps, frontier and released using the provided IDs and fields.',nodes:g.nodes.map(n=>({id:mapN(n.id),kind:n.kind,value:neutral(n.value),...(n.domain?{domain:{Becoming:'formation',Connection:'relation',Memory:'retention',Realization:'recognition'}[n.domain]}:{}),...Object.fromEntries(Object.entries(n).filter(([k])=>['axis','direction','permeability','duration'].includes(k)))})),edges:g.edges.map(e=>({id:eids.get(e.id),from:mapN(e.from),to:mapN(e.to),relation:e.relation,sign:e.sign})),constraints:g.constraints.map(c=>({...c,id:c.kind==='edge'?(eids.get(c.id)||'missing'):mapN(c.id),...(c.expected?{expected:{...c.expected,from:mapN(c.expected.from),to:mapN(c.expected.to)}}:{})})),steps:g.steps.map(s=>({...s,input:s.input.map(mapN),output:mapN(s.output),edges:s.edges.map(e=>eids.get(e)||'missing')})),frontier:g.frontier.map(mapN),released:g.released};}
+    function compareBlind(a,raw){let expected=blindPacket(a),got=JSON.parse(raw);let out={};for(let k of ['nodes','edges','constraints','steps']){if(!Array.isArray(got[k]))throw Error('Missing array: '+k);let m=new Map();for(const item of got[k]){let v=canon(item);m.set(v,(m.get(v)||0)+1)}let matched=0;for(const item of expected[k]){let v=canon(item);if(m.get(v)>0){matched++;m.set(v,m.get(v)-1)}}out[k]={matched,expected:expected[k].length,extra:got[k].length-matched};if(k==='steps')out[k].orderExact=canon(got[k])===canon(expected[k]);}out.frontierExact=canon(got.frontier??[])===canon(expected.frontier);out.releasedExact=got.released===expected.released;return out;}
+    function toMarkdown(a){if(!a.graph)return '# '+a.name+'\nLegacy descriptive record\n'+a.layers.map(l=>'- '+l.class+': '+l.description).join('\n');let v=validate(a.graph);return [`# ${a.name}`,`- Structure: ${a.structureId}`,`- Root: ${a.root}`,`- Invariant: ${a.operation[1]}`,`- Domains: ${a.domains.join(', ')}`,`- Primal seeds: ${a.primals.join(', ')}`,`- Mode: ${a.mode}; order: ${a.order.join(' → ')}`,`- Observer: ${a.observer} — ${interpretation(a)}`,`- Secreted term (${a.secretStyle==='pressure-v1'?'pressure-aware':'legacy'}): ${a.secret||'unsealed'}`,`- Invariant signature: ${invariantSignature(a)||'unsealed'}`,`- Proposed definition: ${proposedDefinition(a)}`,`- Required graph facts: ${v.total-v.failed}/${v.total}; conflicts: ${v.conflicts}`,`- Parent: ${a.parentName||'none'}`,`- Seed: ${a.seed}`,'','## Ordered composition',...a.layers.map(l=>'- '+l.class+': '+l.description),'','## Graph (machine-readable)','```json',JSON.stringify(a.graph,null,2),'```'].join('\n')}
+    function render(){let a=current;if(!a)return;let E=esc, out=$('output');if(!a.graph){out.innerHTML=`<div class="eyebrow">LEGACY DESCRIPTIVE RECORD</div><div class="name">${E(a.name)}</div><p>Imported intact from the original Foundry. No relational graph was recorded; measurements are unavailable until explicit reconstruction.</p><p>${E(a.operation[1])}</p>${a.layers.map(l=>`<div class="layer"><b>${E(l.class)}</b><div>${E(l.description)}</div></div>`).join('')}<button id="rebuild">Reconstruct as new baseline graph</button><button id="legacyExport">Export original record</button>`;$('rebuild').onclick=reconstruct;$('legacyExport').onclick=()=>download(a,'legacy-resonance.json');$('reinterpret').disabled=true;return}
+      let g=a.graph,v=validate(g),p=invariantProjection(g),all=g.nodes.length+g.edges.length,retained=p.nodes.length+p.edges.length,fail=g.released||!v.valid;let canVec=a.mode==='coordinate'&&!fail;$('reinterpret').disabled=fail;
+      let renderLayer=(l,i)=>`<div class="layer ${l.origin?'inherited':''}"><div class="layer-head"><b>${i+1}. ${E(l.class)}</b><span class="layer-origin">${l.origin?'Inherited · '+E(l.origin):''}</span></div><div>${E(l.description)}</div><div class="muted">Input: ${E(l.input)}</div></div>`;
+      let collisions=archive.filter(x=>x.name.toLowerCase()===a.name.toLowerCase()&&x.structureId!==a.structureId).length;
+      out.innerHTML=`<div class="out-header"><div><div class="eyebrow">${g.released?'CONTROLLED RELEASE / NOT A NEW COORDINATE':E(a.mode.toUpperCase())+' CANDIDATE'}</div><div class="name ${g.released?'unsealed':''}">${E(a.name)}</div><div class="tag">${E(a.domains.join(' · '))}</div></div><span class="badge ${fail?'danger':a.level?'warn':''}">${['Baseline','Xen','Xen+','Xen++ Released'][a.level]}</span></div>
+      <h3>Formal invariant (${g.released?'released — no longer enforced':v.valid?'protected':'required — validation failed'})</h3><div class="invariant ${g.released?'released':''}">${E(a.operation[1])}</div>
+      <h3>Proposed definition</h3><div class="definition">${E(proposedDefinition(a))}<div class="muted">Rule-derived from the recorded operation, domain pressures and ordered layers; a candidate reading, not a canonical definition.</div></div>
+      ${graphSVG(a)}<div class="telemetry-grid"><div class="tele-card"><div class="tele-label">Coherence pressure (proxy)</div><div class="tele-val ${v.conflicts||v.orientationConflicts?'warn':''}">${v.conflicts+v.orientationConflicts>2?'High':v.conflicts+v.orientationConflicts>0?'Elevated':'Low'} · ${v.conflicts} opposing pairs · ${v.orientationConflicts} inconsistent frame components</div></div><div class="tele-card"><div class="tele-label">Observed invariant drift</div><div class="tele-val ${v.failed?'danger':''}">${v.failed} / ${v.total} required facts failed</div></div><div class="tele-card"><div class="tele-label">Structural survival (test)</div><div class="tele-val">${g.released?'Released; not active':labResult?`${labResult.survived}/${labResult.tested} tested changes survived`:'Run perturbation test'}</div></div><div class="tele-card"><div class="tele-label">Invariant projection</div><div class="tele-val">${retained}/${all} node & edge records retained</div></div><div class="tele-card"><div class="tele-label">Relational complexity</div><div class="tele-val">${g.edges.length} links · ${g.steps.length} steps</div></div><div class="tele-card"><div class="tele-label">Validation</div><div class="tele-val ${fail?'danger':''}">${g.released?'Released':v.valid?'Required facts intact':'Invariant failure'}</div></div></div><p class="muted">Computed symbolic graph diagnostics, not measurements of an AI's internal state. ${a.inheritance?`Parent graph records retained unchanged: ${a.inheritance.retained}/${a.inheritance.total}. `:''}Projection omits ${all-retained} graph records. Nominal escalation: ${['Baseline','Xen','Xen+','Xen++ release'][a.level]}; not a measured dynamical stability rating. The invariant signature is a short fingerprint, not a reversible encoding.</p>
+      ${canVec?`<label for="metaChoice">Decompression analogue</label><select id="metaChoice">${metaKinds.map((m,i)=>`<option value="${E(m)}">${E(metaAnalogues[i].name)} · ${E(m)}</option>`).join('')}</select><button class="secondary-accent" id="vectorizeBtn">Vectorize current coordinate</button>`:''}
+      <div class="muted">Primal seeds: ${E(a.primals.join(' · '))}</div><div class="muted">Structure ID: <code>${E(a.structureId)}</code> · Invariant ID: <code>${E(a.invariantId)}</code></div>${collisions?`<p class="tag">${collisions} archive name collision(s); identities remain distinct.</p>`:''}
+      <h3>Ordered composition</h3>${[...(a.inheritedLayers||[]),...a.layers].map(renderLayer).join('')}
+      <h3>Observer-dependent reading (${E(a.observer)})</h3><p>${g.released?'Constraints released; retained history is not an active candidate.':E(interpretation(a))}</p><h3>Secreted term ${a.secretStyle==='pressure-v1'?'· pressure-aware':'· legacy signature'}</h3><p class="tag">${E(a.secret||'Unsealed / controlled release')}</p><p class="muted">${g.released?'No active signature.':`Invariant projection signature: ${E(invariantSignature(a))}. The emitted term is deliberately compressed and may collide; it is not an identity key.`}</p>
+      <h3>Lineage &amp; branching</h3><p>${a.parentName?`Derived from <b>${E(a.parentName)}</b> via ${E(a.branchType)}.`:'New root.'} ${fail?'Explicit reconstruction required.':E(branchSpecs[a.branchType]?.note||'Inherited graph and required relationships are retained.')}</p>
+      ${fail?'<button id="rebuild">Explicitly reconstruct baseline</button>':`${a.level?'<button id="rebuild">Reconstruct baseline (new graph)</button>':''}<div class="branch-bar">${Object.keys(branchSpecs).map(b=>`<button data-branch="${b}">Branch · ${b}</button>`).join('')}</div>`}
+      <p class="muted">Seed: <code>${E(a.seed)}</code></p><div class="actions"><button id="keep">Archive candidate</button><button id="copyJson">Copy JSON</button><button id="copyMd">Copy Markdown</button></div>
+      <h3>Experimental laboratory</h3><p class="muted">Test the current graph without altering it. Blind export removes the historical names, domain names, seed, register and signature. It retains the plain-language relational content.</p>
+      <div class="actions two"><button id="perturbBtn">Test single deletions</button><button id="stressBtn">Test replacements / inversions</button><button id="orderBtn">Compare six layer orders</button><button id="blindBtn">Export blind packet (exact)</button><button id="blindNarrative">Export blind narrative challenge</button><button id="projectionBtn">Export invariant projection</button></div><div id="labResults" class="muted"></div>
+      <details><summary>Compare a blind reconstruction (JSON)</summary><textarea id="blindInput" rows="5" style="width:100%;background:var(--input-bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px" placeholder="Paste reconstructed JSON here"></textarea><button id="compareBtn">Compare exact relational records</button><p class="muted">Exact matching with stable neutral IDs; not a semantic similarity score. Repeating the supplied graph is a transcription control, not an independent reconstruction.</p></details>
+      <details><summary>Inspect graph facts and constraints</summary><div class="muted" style="max-height:300px;overflow:auto">${g.nodes.map(n=>`<div>${E(n.id)} · ${E(n.kind)} · ${E(n.value)}</div>`).join('')}<hr>${g.edges.map(e=>`<div>${E(e.id)} · ${E(e.from)} → ${E(e.to)} · ${E(e.relation)} (${e.sign})</div>`).join('')}<hr>${g.constraints.map(c=>`<div>${E(c.id)} · ${E(c.reason)}</div>`).join('')}</div></details>`;
+      const tips={vectorizeBtn:'Append a Meta-Color and preserve the parent graph.',metaChoice:'Select the physical analogue used for reintegration.',rebuild:'Create a new baseline graph explicitly; old constraints are not silently inherited.',keep:'Save the candidate without changing its graph.',copyJson:'Copy the complete record, including graph and proposed definition.',copyMd:'Copy the readable report and machine-readable graph.',perturbBtn:'Remove one node or edge at a time and check required facts.',stressBtn:'Replace node roles or invert signed relationships and check required facts.',orderBtn:'Build all six composition orders from the same configuration.',blindBtn:'Export neutral IDs and relational content for exact comparison.',blindNarrative:'Export a vocabulary-neutral reconstruction prompt.',projectionBtn:'Export only records associated with the required facts.',compareBtn:'Compare reconstructed JSON against the exact neutral records.'};for(const [id,tip] of Object.entries(tips)){if($(id))$(id).title=tip}out.querySelectorAll('[data-branch]').forEach(b=>b.title=branchSpecs[b.dataset.branch]?.note||'Derive a child graph.');
+      if(canVec)$('vectorizeBtn').onclick=vectorize;if($('rebuild'))$('rebuild').onclick=reconstruct;out.querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>generate(current,b.dataset.branch));$('keep').onclick=()=>{if(archive.some(x=>x.id===a.id)){notify('This record is already archived.');return}archive.unshift(clone(a));saveLocal();showArchive();notify('Archived '+a.name)};$('copyJson').onclick=()=>copyText(JSON.stringify(a,null,2));$('copyMd').onclick=()=>copyText(toMarkdown(a));$('blindBtn').onclick=()=>download(blindPacket(a),'blind-relations.json');$('projectionBtn').onclick=()=>download(invariantProjection(g),'invariant-projection.json');$('blindNarrative').onclick=()=>{let b=blindPacket(a);let lines=['Reconstruct the underlying relational organization from this vocabulary-neutral description. Propose your own names, distinguish invariant relationships from interpretation, and predict what changes when one relationship is removed or reversed. Do not assume a source vocabulary.','',...b.nodes.map(n=>n.id+': '+n.kind+' — '+n.value), '',...b.edges.map(e=>e.from+' '+e.relation+' '+e.to+(e.sign<0?' (negative)':' (positive)')),'','Ordered operations:',...b.steps.map(s=>s.operation+': '+s.input.join(', ')+' -> '+s.output)];download(lines.join('\n'),'blind-narrative.txt','text/plain')};
+      $('perturbBtn').onclick=()=>{labResult=perturb(g);render();};$('stressBtn').onclick=()=>{labResult=perturb(g,true);render();};if(labResult){let p=labResult; $('labResults').innerHTML=`<p><b>${E(p.type)} test:</b> ${p.survived} / ${p.tested} ${p.tested<p.total?'sampled':'exhaustive'} single changes preserved all required facts. (${p.total} possible trials.)</p><details><summary>Failure details</summary>${p.results.filter(r=>!r.passed).slice(0,80).map(r=>`<div>${E(r.kind)} ${E(r.id)}: ${r.failed} failed requirement(s)</div>`).join('')}</details><button id="trialExport">Export all tested outcomes</button>`;$('trialExport').onclick=()=>download(p,'perturbation-results.json');}
+      $('orderBtn').onclick=()=>{if(a.parent||a.mode==='single'||g.released){$('labResults').textContent='Order comparison uses a fresh, unreleased multi-layer root. Generate one first.';return}let variants=orderChoices.map(o=>{let b=build({...a.config,order:o.split(',')});return {order:o,structure:b.structureId,signature:invariantSignature(b),valid:validate(b.graph).valid}});$('labResults').innerHTML=`<p><b>Order comparison:</b> ${new Set(variants.map(x=>x.structure)).size} distinct structural fingerprints across six permutations (same seed and inputs).</p>${variants.map(x=>`<div>${E(x.order)} · ${E(x.structure)} · ${x.valid?'intact':'failed'}</div>`).join('')}<button id="orderExport">Export comparison</button>`;$('orderExport').onclick=()=>download(variants,'order-comparison.json');};
+      $('compareBtn').onclick=()=>{try{let r=compareBlind(a,$('blindInput').value);$('labResults').innerHTML='<pre style="white-space:pre-wrap">'+E(JSON.stringify(r,null,2))+'</pre>'}catch(e){notify('Comparison failed: '+e.message)}};
+    }
+    function migrate(a){if(!a||typeof a!=='object'||typeof a.id!=='string'||typeof a.name!=='string'||!Array.isArray(a.layers)||!Array.isArray(a.operation)||!Array.isArray(a.domains)||!Array.isArray(a.primals))throw Error('Invalid archive record');if(!a.layers.every(l=>l&&typeof l.class==='string'&&typeof l.description==='string'))throw Error('Invalid layers');if(a.schema===2||a.schema===3){let g=a.graph;if(!g||!Array.isArray(g.nodes)||!Array.isArray(g.edges)||!Array.isArray(g.constraints)||!Array.isArray(g.steps)||!Array.isArray(g.frontier)||g.nodes.length>600||g.edges.length>3000||g.constraints.length>6000||g.steps.length>600)throw Error('Invalid graph or size limit');let ids=new Set(g.nodes.map(n=>n?.id)),es=new Set(g.edges.map(e=>e?.id));if(ids.size!==g.nodes.length||es.size!==g.edges.length||!g.nodes.every(n=>n&&typeof n.id==='string'&&typeof n.kind==='string'&&typeof n.value==='string')||!g.edges.every(e=>e&&typeof e.id==='string'&&ids.has(e.from)&&ids.has(e.to)&&typeof e.relation==='string'&&[1,-1].includes(e.sign))||!g.constraints.every(c=>c&&['node','edge','value'].includes(c.kind)&&typeof c.id==='string')||!g.steps.every(s=>s&&Array.isArray(s.input)&&Array.isArray(s.edges)&&typeof s.output==='string')||!g.frontier.every(n=>ids.has(n))||!Array.isArray(a.order)||!a.order.every(k=>classNames[k])||!a.config||!['coordinate','vector','single'].includes(a.mode)||![0,1,2,3].includes(a.level)||!Array.isArray(a.inheritedLayers)||!Array.isArray(a.lineageChain))throw Error('Invalid v2 graph fields');if(hash(structure(g))!==a.structureId)throw Error('Graph fingerprint mismatch');if(typeof g.released!=='boolean'||!g.steps.every(s=>typeof s.operation==='string'&&ids.has(s.output)&&s.input.every(n=>ids.has(n))&&s.edges.every(e=>es.has(e)||(g.released&&/^e\d+$/.test(e))))||!g.constraints.every(c=>c.kind==='edge'?(es.has(c.id)||(g.released&&/^e\d+$/.test(c.id)))&&c.expected&&ids.has(c.expected.from)&&ids.has(c.expected.to)&&typeof c.expected.relation==='string'&&[1,-1].includes(c.expected.sign):ids.has(c.id)&&(c.kind!=='value'||(typeof c.key==='string'&&typeof c.value==='string'))))throw Error('Invalid history or constraint references');if(!g.released&&!validate(g).valid)throw Error('Active graph has failed invariants');return a}let codes=l=>({...l,code:l.code||Object.keys(classNames).find(k=>classNames[k]===l.class)||'?' });return {...a,schema:1,graph:null,layers:a.layers.map(codes),inheritedLayers:(a.inheritedLayers||[]).map(codes),order:(a.order||a.layers.map(l=>codes(l).code)),lineageChain:a.lineageChain||[a.name]};}
+    function showArchive(){let el=$('archive'),q=$('archiveFilter').value.trim().toLowerCase();el.replaceChildren();let nameCount=new Map();archive.forEach(x=>{let k=String(x.name||'').toLowerCase();nameCount.set(k,(nameCount.get(k)||0)+1)});let items=archive.filter(a=>[a.name,a.root,a.parentName,a.secret,a.structureId,proposedDefinition(a)].some(x=>String(x||'').toLowerCase().includes(q)));if(!items.length){el.textContent=archive.length?'No matching candidates.':'No archived candidates yet.';return}for(const a of items){let row=document.createElement('div');row.className='archive-item';let b=document.createElement('button');b.className='archive-load'+(current?.id===a.id?' active':'');let l=document.createElement('span');l.textContent=a.name+' · '+a.mode+(a.graph?'':' · legacy')+(a.parentName?' ← '+a.parentName:'');if(nameCount.get(String(a.name||'').toLowerCase())>1){let ident=document.createElement('small');ident.className='archive-ident';ident.textContent=(a.structureId?'Structure '+a.structureId+' · ':'')+'Record '+a.id;l.append(ident)}let def=document.createElement('span');def.className='archive-def';def.textContent=proposedDefinition(a);let s=document.createElement('span');s.className='tag';s.textContent=a.secret||'unsealed';b.append(l,def,s);b.onclick=()=>{current=clone(a);labResult=null;syncFrom(current);render();showArchive()};let d=document.createElement('button');d.className='archive-del';d.textContent='×';d.title='Remove '+a.name;d.onclick=()=>{undoArchive=[clone(a)];archive=archive.filter(x=>x.id!==a.id);saveLocal();showArchive();$('undoArchive').disabled=false;notify('Removed; undo available.')};row.append(b,d);el.append(row)}}
+    $('generate').onclick=()=>generate();$('reinterpret').onclick=reinterpret;$('archiveFilter').oninput=showArchive;$('export').onclick=()=>download(archive,'symphonia-archive-v3.json');$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>30*1024*1024)throw Error('Archive exceeds 30 MB');let data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error('Expected archive array');let imported=data.map(migrate),added=0;for(let a of imported)if(!archive.some(x=>x.id===a.id)){archive.push(a);added++}saveLocal();showArchive();notify('Imported '+added+' records (legacy records remain descriptive).')}catch(e){notify('Import failed: '+e.message)}finally{e.target.value=''}};
+    let undo=document.createElement('button');undo.id='undoArchive';undo.textContent='Undo last removal / clear';undo.disabled=true;$('clearArchive').parentElement.after(undo);undo.onclick=()=>{if(undoArchive){archive=[...archive,...undoArchive.filter(a=>!archive.some(b=>b.id===a.id))];undoArchive=null;undo.disabled=true;saveLocal();showArchive();notify('Archive restored.')}};$('clearArchive').onclick=()=>{if(archive.length&&confirm('Clear '+archive.length+' archived records? Export first if needed.')){undoArchive=clone(archive);archive=[];undo.disabled=false;saveLocal();showArchive();notify('Archive cleared; undo available.')}};
+    try{let raw=localStorage.getItem(STORE)??localStorage.getItem('symphonia-foundry-v2')??localStorage.getItem('symphonia-foundry');if(raw){let data=JSON.parse(raw);if(Array.isArray(data)){let rejected=0;archive=data.flatMap(a=>{try{return [migrate(a)]}catch{rejected++;return []}});if(rejected){notify(rejected+' stored records could not load. Export from your previous version before editing.');}}}}catch(e){notify('Saved archive could not be loaded; existing storage was not overwritten.');}
+    const controlHelp={root:'Choose the originating operation and protected root architecture.',mode:'Coordinate = stationary expression; vector = physical reintegration; single = one classification.',order:'The sequence changes graph dependencies, not just the wording.',observer:'Select a reading of the same architecture; it does not change structural identity.',level:'Baseline builds ordinary layers; Xen adds opposing relations; Xen+ adds interference; Xen++ releases constraints.',register:'Change the style of the displayed name and emitted term, not the graph.',seed:'Repeat the same settings and seed to reproduce the graph.',dynSource:'Choose a control motif or the current coordinate’s numerical copy.',dynDrive:'Maximum external drive applied to the clamped anchors.',dynBalance:'Ratio of the second anchor’s opposing drive to the first.',dynCoupling:'Scale of signed spring forces between nodes.',dynPlasticity:'Rate at which edge offsets adapt to mismatch.',dynRetention:'Controls decay of edge memory; higher means slower decay.',dynRestore:'Strength of local relaxation toward zero.',dynRate:'Number of integration steps spent at each drive increment.',dynKick:'Magnitude of the temporary disturbance.',dynSeed:'Repeatable numerical initial conditions and experiment randomness.',dynAblate:'Choose the relationship removed in the paired recovery test.',dynFrame:'Scrub through recorded numerical states.',archiveFilter:'Find records by name, lineage, identity, signature or proposed definition.',single:'Choose one of the four classification operations.'};
+    for(const [id,tip] of Object.entries(controlHelp)){const el=$(id);if(!el)continue;el.title=tip;const label=document.querySelector('label[for="'+id+'"]');if(label){const hint=document.createElement('span');hint.className='field-help';hint.id=id+'Help';hint.textContent=tip;label.after(hint);el.setAttribute('aria-describedby',hint.id)}}
+    const buttonHelp={generate:'Build a new graph from the composition controls.',reinterpret:'Change the reading or register without changing the current graph.',dynRun:'Compare adaptive and memoryless outward/return drive sweeps.',dynAblation:'Remove one relationship and compare matched perturbed and undisturbed trajectories.',dynHistory:'Compare positive-first and negative-first drive histories.',dynExport:'Save numerical parameters and recorded results as JSON.',dynPlay:'Animate the recorded numerical trajectory.',dynReset:'Return the display to its first recorded frame.',selfTest:'Run deterministic integrity checks without changing the archive.',export:'Back up the entire archive as JSON.',import:'Load previously exported records without recomputing names.',clearArchive:'Remove archived records after confirmation.',undoArchive:'Restore the last removed records.'};for(const [id,tip] of Object.entries(buttonHelp)){if($(id))$(id).title=tip}
+    syncControlStates();generate();showArchive();
+  </script>
+<script>
+'use strict';
+// Numerical layer: signed spring network with edge-local adaptive rest offsets.
+// Directed symbolic links are mapped to reciprocal springs here, not in the symbolic engine.
+const DY={run:null,ablation:null,history:null,timer:null,sourceKey:''};
+const rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/Math.max(1,a.length));
+const fmt=(x,n=4)=>Number.isFinite(x)?x.toFixed(n):'—';
+function dynConfig(){return {drive:+$('dynDrive').value,balance:+$('dynBalance').value,coupling:+$('dynCoupling').value,plasticity:+$('dynPlasticity').value,retention:+$('dynRetention').value,restore:+$('dynRestore').value,rate:+$('dynRate').value,kick:+$('dynKick').value,seed:$('dynSeed').value,dt:.035};}
+function dynNetwork(){let type=$('dynSource').value;if(type==='current'){if(!current?.graph||!validate(current.graph).valid)throw Error('Generate an intact graph first.');let g=current.graph;if(g.nodes.length<3||g.nodes.length>160||g.edges.length>800)throw Error('Dynamics supports 3–160 nodes and up to 800 links. Use a smaller coordinate.');let ids=new Map(g.nodes.map((n,i)=>[n.id,i]));return {label:current.name,structureId:current.structureId,nodes:g.nodes.map(n=>({id:n.id,label:n.kind})),edges:g.edges.map(e=>({id:e.id,a:ids.get(e.from),b:ids.get(e.to),sign:e.sign,label:e.relation,required:g.constraints.some(c=>c.kind==='edge'&&c.id===e.id)})),anchors:[0,g.nodes.length-1],symbolicGraph:clone(g)};}
+let nodes=[{id:'A',label:'positive anchor'},{id:'C',label:'free center'},{id:'B',label:'negative anchor'}],edges=[{id:'L',a:0,b:1,sign:1,label:'left coupling',required:false},{id:'R',a:2,b:1,sign:1,label:'right coupling',required:false}];if(type==='triangle'){edges[1].sign=-1;edges.push({id:'F',a:0,b:2,sign:1,label:'frustrated closure',required:false});}return {label:type==='triangle'?'Frustrated triangle':'Opposing-pressure bridge',nodes,edges,anchors:[0,2]};}
+function createState(net,cfg){let r=rand(cfg.seed+'|dynamics');return {x:net.nodes.map(()=>.08*(r()-.5)),m:net.edges.map(()=>0),speed:0};}
+function advance(net,s,cfg,u,memory,removed=-1){let [a,b]=net.anchors;s.x[a]=u;s.x[b]=-u*(cfg.balance??1);let f=s.x.map(x=>-cfg.restore*x-.18*x*x*x),degree=s.x.map(()=>0);for(let i=0;i<net.edges.length;i++){let e=net.edges[i];degree[e.a]++;degree[e.b]++;if(i===removed)continue;let d=s.x[e.b]-e.sign*s.x[e.a],q=d-s.m[i];f[e.a]+=cfg.coupling*e.sign*q;f[e.b]-=cfg.coupling*q;if(memory)s.m[i]+=cfg.dt*(cfg.plasticity*q-(1-cfg.retention)*s.m[i]);else s.m[i]=0;}let dx=s.x.map((x,i)=>i===a||i===b?0:cfg.dt*f[i]/Math.max(1,degree[i]));s.x=s.x.map((x,i)=>x+dx[i]);s.speed=rms(dx)/cfg.dt;}
+function sample(net,s,u,phase,removed=-1){let free=s.x.filter((_,i)=>!net.anchors.includes(i)),res=net.edges.flatMap((e,i)=>i===removed?[]:[s.x[e.b]-e.sign*s.x[e.a]-s.m[i]]);return {u,phase,x:[...s.x],m:[...s.m],response:free.reduce((a,b)=>a+b,0)/free.length,freeRms:rms(free),stress:rms(res),speed:s.speed};}
+function sweep(net,cfg,memory){let s=createState(net,cfg),frames=[];for(let i=0;i<200;i++)advance(net,s,cfg,0,memory);frames.push(sample(net,s,0,'out'));let sequence=[...Array.from({length:24},(_,i)=>[(i+1)/24,'out']),...Array.from({length:24},(_,i)=>[(23-i)/24,'return'])];for(let [v,phase] of sequence){let u=v*cfg.drive;for(let k=0;k<cfg.rate;k++)advance(net,s,cfg,u,memory);frames.push(sample(net,s,u,phase));}for(let j=0;j<24;j++){for(let k=0;k<cfg.rate;k++)advance(net,s,cfg,0,memory);frames.push(sample(net,s,0,'hold'));}return frames;}
+function diffFree(a,b,net){return rms(a.x.flatMap((x,i)=>net.anchors.includes(i)?[]:[x-b.x[i]]));}
+function analyzeSweep(net,frames){let area=0,pathGap=0;for(let i=0;i<24;i++){let a=frames[i],b=frames[i+1],ra=frames[48-i],rb=frames[47-i];area+=(b.u-a.u)*(Math.abs(a.response-ra.response)+Math.abs(b.response-rb.response))/2;pathGap+=diffFree(b,rb,net)/24;}return {area,pathGap,endpointGap:diffFree(frames[0],frames[48],net),holdGap:diffFree(frames[0],frames.at(-1),net),edgeMemory:rms(frames.at(-1).m),speed:frames.at(-1).speed};}
+function pairedSweep(net,cfg){let adaptive=sweep(net,cfg,true),control=sweep(net,cfg,false);return {schema:'symphonia-dynamics-1',network:net,config:cfg,adaptive,control,metrics:{adaptive:analyzeSweep(net,adaptive),control:analyzeSweep(net,control)}};}
+function recovery(net,cfg,removed,memory,kick){let s=createState(net,cfg),u=cfg.drive*.6;for(let i=0;i<900;i++)advance(net,s,cfg,u,memory,removed);let target=net.nodes.findIndex((_,i)=>!net.anchors.includes(i));s.x[target]+=kick;let frames=[];for(let i=0;i<=160;i++){if(i%4===0)frames.push(sample(net,s,u,'recovery',removed));advance(net,s,cfg,u,memory,removed);}return frames;}
+function ablationExperiment(net,cfg,idx){let cases={};for(let memory of [true,false])for(let removed of [-1,idx]){let base=recovery(net,cfg,removed,memory,0),kick=recovery(net,cfg,removed,memory,cfg.kick),deviation=kick.map((x,i)=>diffFree(x,base[i],net)),key=(memory?'adaptive':'control')+(removed<0?'Intact':'Ablated');cases[key]={baseline:base,perturbed:kick,deviation,meanSquared:deviation.reduce((s,x)=>s+x*x,0)/deviation.length,final:deviation.at(-1)};}return {removed:net.edges[idx],cases};}
+function historyProbe(net,cfg){let cases={};for(let memory of [true,false]){let paths=[1,-1].map(sign=>{let s=createState(net,cfg),frames=[];for(let i=0;i<200;i++)advance(net,s,cfg,0,memory);for(let u of [sign*cfg.drive,-sign*cfg.drive,0]){for(let i=0;i<cfg.rate*24;i++)advance(net,s,cfg,u,memory);frames.push(sample(net,s,u,'history'));}return frames;});let a=paths[0].at(-1),b=paths[1].at(-1);cases[memory?'adaptive':'control']={paths,nodeGap:diffFree(a,b,net),edgeGap:rms(a.m.map((m,i)=>m-b.m[i]))};}return cases;}
+function runHistory(){stopPlay();try{let net=dynNetwork(),cfg=dynConfig();DY.run=pairedSweep(net,cfg);DY.ablation=null;$('dynRecovery').hidden=true;$('dynAblationResult').textContent='';renderRun();DY.history=historyProbe(net,cfg);let h=DY.history;$('dynHistoryResult').innerHTML=`<b>History-order comparison</b><p>+drive → −drive → 0 versus −drive → +drive → 0; identical dwell times. Terminal free-node gap: adaptive ${fmt(h.adaptive.nodeGap)}, control ${fmt(h.control.nodeGap)}. Terminal edge-offset gap: adaptive ${fmt(h.adaptive.edgeGap)}, control ${fmt(h.control.edgeGap)}. These are finite-time differences, not evidence of distinct asymptotic attractors.</p>`;}catch(e){$('dynStatus').textContent=e.message;}}
+function stopPlay(){clearInterval(DY.timer);DY.timer=null;$('dynPlay').textContent='Play trajectory';}
+function dynSelection(){try{let net=dynNetwork(),key=net.structureId||net.label;let chosen=$('dynAblate').value;$('dynAblate').replaceChildren(...net.edges.map((e,i)=>new Option(`${e.id} · ${e.label} (${e.sign>0?'+':'−'})`,String(i))));if(DY.sourceKey===key&&[...$('dynAblate').options].some(o=>o.value===chosen))$('dynAblate').value=chosen;DY.sourceKey=key;}catch(e){$('dynStatus').textContent=e.message;$('dynAblate').replaceChildren();}}
+function metric(label,val){return `<div class="tele-card"><div class="tele-label">${esc(label)}</div><div class="tele-val">${esc(val)}</div></div>`;}
+function plotSVG(series,xlabel,ylabel,zero=true){let pts=series.flatMap(s=>s.points),xmin=Math.min(...pts.map(p=>p[0])),xmax=Math.max(...pts.map(p=>p[0])),ymin=Math.min(...pts.map(p=>p[1]),...(zero?[0]:[])),ymax=Math.max(...pts.map(p=>p[1]),...(zero?[0]:[]));if(xmax===xmin)xmax=xmin+1;if(ymax-ymin<.000001){ymax+=.01;ymin-=.01;}let X=x=>56+(x-xmin)/(xmax-xmin)*630,Y=y=>216-(y-ymin)/(ymax-ymin)*178;return `<svg viewBox="0 0 710 252" role="img" aria-label="${esc(ylabel+' versus '+xlabel)}">${Array.from({length:5},(_,i)=>{let v=ymin+(ymax-ymin)*i/4,y=Y(v);return `<path d="M56 ${y}H686" stroke="#344740"/><text x="48" y="${y+4}" text-anchor="end" fill="#9eafa9" font-size="10">${fmt(v,3)}</text>`}).join('')}<text x="56" y="19" fill="#9eafa9" font-size="12">${esc(ylabel)}</text>${series.map(s=>`<polyline points="${s.points.map(([x,y])=>`${X(x).toFixed(2)},${Y(y).toFixed(2)}`).join(' ')}" stroke="${s.color}" stroke-width="2" fill="none" ${s.dash?'stroke-dasharray="5 4"':''}/>`).join('')}<text x="56" y="234" fill="#9eafa9" font-size="10">${fmt(xmin,2)}</text><text x="686" y="234" text-anchor="end" fill="#9eafa9" font-size="10">${fmt(xmax,2)}</text><text x="371" y="246" text-anchor="middle" fill="#9eafa9" font-size="11">${esc(xlabel)}</text></svg>`;}
+function showFrame(){let run=DY.run;if(!run)return;let i=+$('dynFrame').value,f=run.adaptive[i],net=run.network,n=net.nodes.length;let pos=net.nodes.map((_,j)=>n===3?[[85,95],[350,95],[615,95]][j]:[350+285*Math.cos(j*2*Math.PI/n),112+82*Math.sin(j*2*Math.PI/n)]);let max=Math.max(.01,...f.x.map(Math.abs));$('dynFrameVal').textContent=`${i+1}/${run.adaptive.length} · ${f.phase} · drive ${fmt(f.u,2)}`;let links=net.edges.map((e,j)=>{let [x,y]=pos[e.a],[u,v]=pos[e.b],err=f.x[e.b]-e.sign*f.x[e.a]-f.m[j];return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${e.sign<0?'#f59e96':'#83c6a1'}" stroke-opacity="${Math.min(.95,.2+Math.abs(err)*.6)}" stroke-width="${1+Math.min(4,Math.abs(f.m[j])*3)}" ${e.sign<0?'stroke-dasharray="5 3"':''}><title>${esc(e.id+' '+e.label+' · offset '+fmt(f.m[j])+' · residual '+fmt(err))}</title></line>`}).join('');let nodes=pos.map(([x,y],j)=>`<g><title>${esc(net.nodes[j].id+' '+net.nodes[j].label+' · '+fmt(f.x[j]))}</title><circle cx="${x}" cy="${y}" r="${n>40?4:10+6*Math.abs(f.x[j])/max}" fill="${f.x[j]>=0?'#b8f5c9':'#91cfe4'}" fill-opacity="${.22+.65*Math.abs(f.x[j])/max}" stroke="${net.anchors.includes(j)?'#f5d196':'#76998b'}"/>${n<=25?`<text x="${x}" y="${y+4}" text-anchor="middle" fill="#e0e8e4" font-size="10">${esc(net.nodes[j].id)}</text>`:''}</g>`).join('');$('dynNetwork').innerHTML=`<svg viewBox="0 0 700 244" role="img" aria-label="Adaptive signed network"><text x="16" y="19" fill="#9eafa9" font-size="11">${esc(net.label)} · adaptive trajectory</text>${links}${nodes}<text x="16" y="232" fill="#9eafa9" font-size="11">Edge thickness = memory magnitude · dashed = negative coupling · gold outline = clamped anchor</text></svg>`;}
+function renderRun(){let r=DY.run,m=r.metrics; $('dynMetrics').innerHTML=metric('Adaptive path gap',fmt(m.adaptive.pathGap))+metric('Memoryless path gap',fmt(m.control.pathGap))+metric('Adaptive zero-drive trace',fmt(m.adaptive.holdGap))+metric('Control zero-drive trace',fmt(m.control.holdGap))+metric('Edge memory RMS after hold',fmt(m.adaptive.edgeMemory))+metric('Adaptive final speed RMS',fmt(m.adaptive.speed));let f=r.adaptive,c=r.control; $('dynLoop').innerHTML=plotSVG([{points:f.slice(0,25).map(x=>[x.u,x.response]),color:'#b8f5c9'},{points:f.slice(24,49).map(x=>[x.u,x.response]),color:'#f5d196',dash:true},{points:c.slice(0,49).map(x=>[x.u,x.response]),color:'#91cfe4'}],'Applied drive','Mean free-node response');$('dynMemoryPlot').innerHTML=plotSVG([{points:f.map((x,i)=>[i,rms(x.m)]),color:'#b8f5c9'},{points:c.map((x,i)=>[i,rms(x.m)]),color:'#91cfe4'}],'Sample (49–72: zero-drive hold)','Edge-local memory RMS');let candidates=r.network.edges.map((e,i)=>({e,adaptive:rms(f.map(s=>s.x[e.b]-e.sign*s.x[e.a]-s.m[i])),control:rms(c.map(s=>s.x[e.b]-e.sign*s.x[e.a]))})).filter(x=>!x.e.required).sort((a,b)=>a.adaptive-b.adaptive).slice(0,8);$('dynDiscovery').textContent='Lowest RMS residual among non-required links (screening only):\n'+candidates.map(x=>`${x.e.id} ${x.e.label}: adaptive ${fmt(x.adaptive)}, control ${fmt(x.control)}`).join('\n')+'\n\nMean-response loop area (absolute branch gap integral): adaptive '+fmt(m.adaptive.area)+'; control '+fmt(m.control.area)+'. A symmetric network may hide hysteresis in its mean; the path gap uses the full free-node vector.';$('dynFrame').max=f.length-1;$('dynFrame').value=0;for(let id of ['dynFrame','dynPlay','dynReset','dynExport'])$(id).disabled=false;showFrame();$('dynStatus').textContent=`Completed paired experiment · ${r.network.nodes.length} nodes, ${r.network.edges.length} links · ${f.length} samples per arm. Controls changed afterward do not modify this saved run.`;}
+function runDynamics(){stopPlay();try{dynSelection();let net=dynNetwork();DY.run=pairedSweep(net,dynConfig());DY.ablation=null;DY.history=null;$('dynHistoryResult').textContent='';$('dynRecovery').hidden=true;$('dynAblationResult').textContent='';renderRun();}catch(e){$('dynStatus').textContent=e.message;}}
+function runAblation(){stopPlay();try{let net=dynNetwork(),cfg=dynConfig(),idx=+$('dynAblate').value;if(!net.edges[idx])throw Error('Select a relationship.');DY.run=pairedSweep(net,cfg);DY.history=null;$('dynHistoryResult').textContent='';renderRun();DY.ablation=ablationExperiment(net,cfg,idx);let c=DY.ablation.cases,colors=['#b8f5c9','#f5d196','#91cfe4','#f59e96'];$('dynRecovery').hidden=false;$('dynRecovery').innerHTML=plotSVG(Object.values(c).map((v,i)=>({points:v.deviation.map((x,j)=>[j*4*cfg.dt,x]),color:colors[i],dash:i%2===1})),'Time after kick','RMS deviation from matched no-kick path');let ratio=c.adaptiveAblated.meanSquared/Math.max(1e-12,c.adaptiveIntact.meanSquared);$('dynAblationResult').innerHTML=`<b>Removal: ${esc(DY.ablation.removed.id+' · '+DY.ablation.removed.label)}</b><p>Adaptive integrated response proxy: intact ${fmt(c.adaptiveIntact.meanSquared,6)}, ablated ${fmt(c.adaptiveAblated.meanSquared,6)} (${fmt(ratio,2)}×). Memoryless: intact ${fmt(c.controlIntact.meanSquared,6)}, ablated ${fmt(c.controlAblated.meanSquared,6)}.</p><p>${ratio>1.05?'Removal increased perturbation response under these conditions.':ratio<.95?'Removal decreased perturbation response under these conditions.':'Removal made little difference under these conditions.'} This is evidence about the chosen model and intervention, not proof of constitutive tension. Green/gold = adaptive intact/ablated; blue/red = memoryless intact/ablated.</p>`;}catch(e){$('dynStatus').textContent=e.message;}}
+for(let id of ['Drive','Balance','Coupling','Plasticity','Retention','Restore','Kick']){let el=$('dyn'+id),out=$('dyn'+id+'Val');let f=()=>out.textContent=Number(el.value).toFixed(2);el.addEventListener('input',f);f();}
+$('dynHistory').onclick=runHistory;$('dynSource').onchange=dynSelection;$('dynRun').onclick=runDynamics;$('dynAblation').onclick=runAblation;$('dynFrame').oninput=showFrame;$('dynReset').onclick=()=>{stopPlay();$('dynFrame').value=0;showFrame()};$('dynPlay').onclick=()=>{if(DY.timer){stopPlay();return}if(+$('dynFrame').value>=+$('dynFrame').max)$('dynFrame').value=0;$('dynPlay').textContent='Pause';DY.timer=setInterval(()=>{let el=$('dynFrame');if(+el.value>=+el.max){stopPlay();return}el.value=+el.value+1;showFrame()},95)};$('dynExport').onclick=()=>{if(DY.run)download({...DY.run,ablation:DY.ablation,history:DY.history},'symphonia-dynamics-experiment.json')};
+// Sync graph selector whenever a candidate is rendered, without modifying an existing experiment.
+const renderV3=render;render=function(){renderV3();if($('dynSource').value==='current')dynSelection()};
+function regression(){let results=[];let test=(name,fn)=>{try{if(!fn())throw Error('assertion failed');results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}};let cfg={seed:'regression-v3',root:'Octavia',ds:['Memory'],baselineDomains:['Memory'],mode:'coordinate',order:['S','T','G'],observer:'Preservation',level:0,register:'Poetic'},a=build(cfg);test('Six order permutations yield distinct valid graphs',()=>{let v=orderChoices.map(o=>build({...cfg,order:o.split(',')}));return new Set(v.map(x=>x.structureId)).size===6&&v.every(x=>validate(x.graph).valid)});test('Register and observer do not alter structure',()=>build({...cfg,register:'Alien',observer:'Discovery'}).structureId===a.structureId);test('Vectorization preserves graph and parent',()=>{let b=vectorizeRecord(a,metaKinds[0]);return b.parent===a.id&&b.inheritance.total===b.inheritance.retained&&b.order.at(-1)==='M'});test('Root role substitutions fail invariants',()=>{let b=build({...cfg,root:'Fulminus Gamma'}),p=perturb(b.graph,true);return b.graph.nodes.filter(n=>n.kind==='channel'||n.kind==='trace').every(n=>p.results.some(x=>x.id===n.id&&x.kind==='replace'&&!x.passed))});test('Inherited escalation cannot silently downgrade',()=>{let b=build({...cfg,level:2});try{build(cfg,b);return false}catch{return true}});test('Conflicts can coexist with intact invariants',()=>{let v=validate(build({...cfg,level:2}).graph);return v.valid&&v.conflicts>0});test('Released graph cannot branch or vectorize',()=>{let b=build({...cfg,level:3});let x=false,y=false;try{build(cfg,b)}catch{x=true}try{vectorizeRecord(b,metaKinds[0])}catch{y=true}return x&&y});test('Archive migration accepts intact and released records',()=>[a,build({...cfg,level:3})].every(x=>migrate(clone(x)).id===x.id));test('Malformed history rejected despite matching fingerprint',()=>{let b=clone(a);b.graph.steps[0].output='missing';b.structureId=hash(structure(b.graph));try{migrate(b);return false}catch{return true}});test('All six branches preserve parent graph records',()=>Object.keys(branchSpecs).every(k=>{let b=build(cfg,a,k);return b.inheritance.retained===b.inheritance.total}));test('Generated names stay unique across distinct structures',()=>{let m=new Map();for(let i=0;i<2000;i++){let b=build({...cfg,seed:'name-audit-'+i,register:['Poetic','Compressed','Alien'][i%3],observer:['Preservation','Release','Discovery','Connection'][i%4],order:orderChoices[i%orderChoices.length].split(',')});let k=b.name.toLowerCase();if(!m.has(k))m.set(k,new Set());m.get(k).add(b.structureId);}return [...m.values()].every(s=>s.size===1)});test('Pressure-aware secretion follows levels; Xen++ unseals',()=>{let h='0123456789abcdef';return makeSecret(h,0,'Poetic','Rime')==='Rime-siltmire'&&makeSecret(h,1,'Poetic','Rime')==='ȝenȝynn-loom'&&makeSecret(h,2,'Alien')==='ȝærrɣÿnn'&&makeSecret(h,3,'Poetic')===null});test('All register/order/observer combinations retain structure and invariant signature',()=>orderChoices.every(o=>{let c={...cfg,order:o.split(',')},b=build(c);return ['Poetic','Compressed','Alien'].every(register=>['Preservation','Release','Discovery','Connection'].every(observer=>{let d=build({...c,register,observer});return d.structureId===b.structureId&&invariantSignature(d)===invariantSignature(b)}))}));test('Proposed definitions follow order and released status',()=>{let b=build({...cfg,order:['G','T','S']}),r=build({...cfg,level:3});return a.definition===proposedDefinition(a)&&a.definition!==b.definition&&r.definition.includes('no longer enforced')&&r.secret===null});test('Old secrets and names survive migration unchanged',()=>{let b=clone(a);delete b.secretStyle;delete b.definition;b.secret='legacy-example';b.name='Legacy name';return canon(migrate(b))===canon(b)&&proposedDefinition(b).length>0});let net={nodes:[{id:'A'},{id:'C'},{id:'B'}],edges:[{id:'L',a:0,b:1,sign:1},{id:'R',a:2,b:1,sign:1}],anchors:[0,2]},dc={drive:1,coupling:1,plasticity:.35,retention:.9,restore:.15,rate:8,kick:.5,seed:'test',dt:.035};test('Zero plasticity matches memoryless control',()=>{let p=pairedSweep(net,{...dc,plasticity:0});return canon(p.adaptive)===canon(p.control)});test('Adaptive memory is edge-local and deterministic',()=>{let p=pairedSweep(net,dc),q=pairedSweep(net,dc);return canon(p)===canon(q)&&p.adaptive.some(f=>f.m.some(x=>Math.abs(x)>.001))&&p.control.every(f=>f.m.every(x=>x===0))});test('Ablation compares matched no-kick trajectories',()=>{let a=ablationExperiment(net,dc,0);return Object.values(a.cases).every(c=>c.deviation[0]>0&&c.deviation.every(Number.isFinite))});test('Reversed history has same terminal drive and zero control memory',()=>{let h=historyProbe(net,dc);return h.control.edgeGap===0&&h.adaptive.edgeGap>0&&h.adaptive.paths.every(p=>p.at(-1).u===0)});test('Dynamics produces finite states without altering symbolic source',()=>{let before=canon(a),p=pairedSweep(net,dc);return canon(a)===before&&p.adaptive.every(f=>[...f.x,...f.m,f.speed].every(Number.isFinite))});return results;}
+$('selfTest').onclick=()=>{let r=regression();$('selfResults').textContent=`${r.filter(x=>x.pass).length}/${r.length} passed\n`+r.map(x=>(x.pass?'PASS ':'FAIL ')+x.name+(x.error?' — '+x.error:'')).join('\n');};
+dynSelection();runDynamics();
+
+</script>
+</body>
+</html>
