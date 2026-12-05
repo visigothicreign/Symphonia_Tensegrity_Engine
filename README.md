@@ -106,6 +106,23 @@ The purpose is to make assumptions, relationships, and transformations inspectab
 
 The application runs locally in a modern browser. Generated archives remain under the user's control.
 
+## Running and Verifying
+
+Open `Symphonia_Tensegrity_Engine_v3.1.1.html` directly in a browser, or serve the repository root
+(`python3 -m http.server`) and open `/`.
+
+The application carries its own regression suite. A headless harness runs that suite plus checks it
+does not cover (order distinctness across seeds and levels, name uniqueness, determinism, protected
+root roles) with no browser and no dependencies:
+
+```
+node tools/harness.js
+```
+
+Each check prints `PASS` or `FAIL`; the process exits nonzero if any check fails. The harness also
+reports emitted-term collision counts as information only: the pressure-aware term is documented as a
+compressed label rather than an identity key, so collision is an expected property, not a defect.
+
 ## Research Limitations
 
 The Tensegrity Engine is an exploratory research prototype.
