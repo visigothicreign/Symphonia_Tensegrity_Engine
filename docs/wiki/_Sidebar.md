@@ -21,6 +21,7 @@
 - [Resonant Dynamics Laboratory](Resonant-Dynamics-Laboratory.md)
 - [Experiment Registry](Experiment-Registry.md)
 - [Research Boundaries](Research-Boundaries.md)
+- [Related Research](Related-Research.md)
 
 **Development**
 

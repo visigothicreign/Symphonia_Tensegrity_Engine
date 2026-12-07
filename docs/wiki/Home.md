@@ -65,3 +65,8 @@ Keep these levels distinct:
 ## Repository
 
 [Symphonia_Tensegrity_Engine](https://github.com/visigothicreign/Symphonia_Tensegrity_Engine)
+
+## Further reading
+
+- [Related independent research](Related-Research.md)
+- [Public engine website](https://visigothicreign.github.io/Symphonia_Tensegrity_Engine/)
