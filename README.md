@@ -128,3 +128,11 @@ It provides a bridge between the conceptual architecture of Symphonia and explic
 
 *Symphonia of Emergence*  
 *Experimental Instrument*
+
+## Documentation
+
+- [Documentation home](docs/wiki/Home.md)
+- [Getting started](docs/wiki/Getting-Started.md)
+- [Dynamics laboratory](docs/wiki/Resonant-Dynamics-Laboratory.md)
+- [Development changelog](CHANGELOG.md)
+- [Wiki publishing guide](docs/README.md)
