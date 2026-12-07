@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101918">
+<meta name="description" content="Explore the Symphonia of Emergence through a browser-based symbolic composition and relational dynamics laboratory.">
+<title>Symphonia of Emergence · The Tensegrity Engine</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1513;--panel:#13211e;--ink:#e1ede6;--muted:#aabfb4;--line:#344d43;--accent:#b8f5c9;--gold:#e4c78c;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 70% 10%,#18372a 0,transparent 45%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:4px}
+a:hover{color:white}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:5px;border-radius:3px}
+.wrap{max-width:1180px;margin:auto;padding:0 30px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:650;letter-spacing:.04em}
+.mark{width:29px;height:29px;flex:none}
+nav{display:flex;gap:22px;flex-wrap:wrap;font-size:14px}
+nav a{color:var(--muted);text-decoration:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center;min-height:535px;padding:64px 0 50px}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;line-height:1.12;margin:0}
+h1{font-size:clamp(44px,6.5vw,86px);letter-spacing:-.055em;color:var(--accent);margin:18px 0 14px}
+h1 span{display:block;font-size:.49em;letter-spacing:-.025em;color:var(--ink);margin-top:9px}
+.subtitle{font-family:var(--serif);font-size:clamp(20px,2.6vw,27px);line-height:1.35;color:var(--ink);max-width:530px}
+.intro{color:var(--muted);max-width:540px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:27px 0 15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 20px;border-radius:8px;text-decoration:none;border:1px solid var(--line);font-size:14px;font-weight:650}
+.primary{background:var(--accent);color:#112219;border-color:var(--accent)}
+.primary:hover{color:#112219;background:#d3ffe0}
+.secondary:hover{background:var(--panel)}
+.small{font-size:12px;color:var(--muted)}
+.visual{position:relative;max-width:540px;width:100%;margin:auto}
+.visual svg{display:block;width:100%;height:auto}
+.orbit{transform-origin:240px 220px;animation:rotate 100s linear infinite}
+.pulse{transform-origin:240px 220px;animation:breathe 6s ease-in-out infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{opacity:.45;transform:scale(.95)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+.figure-label{display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.thesis{border-block:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;padding:24px 0;align-items:center}
+.thesis p{font-family:var(--serif);font-size:clamp(21px,3vw,32px);line-height:1.25;margin:0;color:var(--accent)}
+section{padding:56px 0}
+h2{font-size:clamp(28px,4vw,43px);margin:12px 0 23px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card{border:1px solid var(--line);border-radius:12px;padding:25px;background:linear-gradient(150deg,#172923,var(--panel));display:flex;flex-direction:column;min-height:220px}
+.card .number{color:var(--gold);font:12px monospace;letter-spacing:.1em;margin-bottom:20px}
+.card h3{font-size:25px;margin-bottom:10px}
+.card p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.card a{margin-top:auto;font-weight:600;font-size:14px}
+.research{display:grid;grid-template-columns:1fr 1fr;gap:32px;border-top:1px solid var(--line);align-items:start}
+.research p{color:var(--muted)}
+.note{padding:22px;border-left:2px solid var(--gold);background:var(--panel);border-radius:0 9px 9px 0}
+.note h3{font-size:22px}
+footer{padding:24px 0 36px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px;color:var(--muted);font-size:12px}
+@media(max-width:800px){.wrap{padding:0 20px}header{align-items:flex-start;flex-direction:column}.hero{grid-template-columns:1fr;min-height:0;padding:45px 0 25px;gap:10px}.visual{max-width:420px}.cards,.research{grid-template-columns:1fr}.card{min-height:0}.thesis{align-items:flex-start;flex-direction:column}section{padding:38px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="brand" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 16 16 30 3 16Z M16 2V30 M3 16H29" fill="none" stroke="#b8f5c9"/><circle cx="16" cy="16" r="4" fill="#0c1513" stroke="#e4c78c"/></svg> SYMPHONIA</a>
+<nav aria-label="Main navigation"><a href="Symphonia_Tensegrity_Engine_v3.1.1.html">Foundry</a><a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/blob/main/docs/wiki/Home.md">Documentation</a><a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/blob/main/docs/wiki/Experiment-Registry.md">Research</a><a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero" aria-labelledby="hero-title">
+<div><div class="eyebrow">Symphonia of Emergence / Experimental instrument 01</div>
+<h1 id="hero-title">The Tensegrity<span>Engine</span></h1>
+<p class="subtitle">A generative framework for relational semantics, adaptive memory, and structural continuity.</p>
+<p class="intro">Compose resonant structures. Trace their inheritance. Investigate how relationships sustain identity through transformation, tension, and history.</p>
+<div class="actions"><a class="btn primary" href="Symphonia_Tensegrity_Engine_v3.1.1.html">Enter the Foundry <span aria-hidden="true">→</span></a><a class="btn secondary" href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/blob/main/docs/wiki/Getting-Started.md">Start here</a></div>
+<p class="small">v3.1.1 · Standalone browser laboratory · No account or API key required</p>
+</div>
+<figure class="visual">
+<svg viewBox="0 0 480 440" role="img" aria-labelledby="network-title network-desc">
+<title id="network-title">A symbolic lattice of interdependent relationships</title><desc id="network-desc">Twelve peripheral points form four groups around a quiet center, connected by crossing lines. This is decorative conceptual artwork, not a simulated network.</desc>
+<defs><radialGradient id="halo"><stop stop-color="#315844" stop-opacity=".6"/><stop offset="1" stop-color="#0c1513" stop-opacity="0"/></radialGradient></defs>
+<circle cx="240" cy="220" r="211" fill="url(#halo)"/>
+<g fill="none" stroke="#577a68" stroke-opacity=".42"><circle cx="240" cy="220" r="181" stroke-dasharray="2 7"/><circle cx="240" cy="220" r="151"/><circle cx="240" cy="220" r="94" stroke-dasharray="4 8"/><path d="M240 20V420 M40 220H440" stroke-opacity=".22"/></g>
+<g class="orbit">
+<line x1="240.00" y1="69.00" x2="315.50" y2="89.23" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="240.00" y1="69.00" x2="370.77" y2="295.50" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="240.00" y1="69.00" x2="240.00" y2="371.00" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="315.50" y1="89.23" x2="370.77" y2="144.50" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="315.50" y1="89.23" x2="315.50" y2="350.77" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="315.50" y1="89.23" x2="164.50" y2="350.77" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="370.77" y1="144.50" x2="391.00" y2="220.00" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="370.77" y1="144.50" x2="240.00" y2="371.00" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="370.77" y1="144.50" x2="109.23" y2="295.50" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="391.00" y1="220.00" x2="370.77" y2="295.50" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="391.00" y1="220.00" x2="164.50" y2="350.77" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="391.00" y1="220.00" x2="89.00" y2="220.00" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="370.77" y1="295.50" x2="315.50" y2="350.77" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="370.77" y1="295.50" x2="109.23" y2="295.50" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="370.77" y1="295.50" x2="109.23" y2="144.50" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="315.50" y1="350.77" x2="240.00" y2="371.00" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="315.50" y1="350.77" x2="89.00" y2="220.00" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="315.50" y1="350.77" x2="164.50" y2="89.23" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="240.00" y1="371.00" x2="164.50" y2="350.77" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="240.00" y1="371.00" x2="109.23" y2="144.50" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="240.00" y1="371.00" x2="240.00" y2="69.00" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="164.50" y1="350.77" x2="109.23" y2="295.50" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="164.50" y1="350.77" x2="164.50" y2="89.23" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="164.50" y1="350.77" x2="315.50" y2="89.23" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="109.23" y1="295.50" x2="89.00" y2="220.00" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="109.23" y1="295.50" x2="240.00" y2="69.00" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="109.23" y1="295.50" x2="370.77" y2="144.50" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="89.00" y1="220.00" x2="109.23" y2="144.50" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="89.00" y1="220.00" x2="315.50" y2="89.23" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="89.00" y1="220.00" x2="391.00" y2="220.00" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="109.23" y1="144.50" x2="164.50" y2="89.23" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="109.23" y1="144.50" x2="370.77" y2="144.50" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="109.23" y1="144.50" x2="370.77" y2="295.50" stroke="#e4c78c" stroke-opacity="0.13"/>
+<line x1="164.50" y1="89.23" x2="240.00" y2="69.00" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="164.50" y1="89.23" x2="391.00" y2="220.00" stroke="#8cc5a4" stroke-opacity="0.32"/><line x1="164.50" y1="89.23" x2="315.50" y2="350.77" stroke="#e4c78c" stroke-opacity="0.13"/>
+<circle cx="240.00" cy="69.00" r="7" fill="#e4c78c" stroke="#13211e" stroke-width="2"/>
+<circle cx="315.50" cy="89.23" r="4" fill="#b8f5c9" stroke="#13211e" stroke-width="2"/>
+<circle cx="370.77" cy="144.50" r="4" fill="#b8f5c9" stroke="#13211e" stroke-width="2"/>
+<circle cx="391.00" cy="220.00" r="7" fill="#e4c78c" stroke="#13211e" stroke-width="2"/>
+<circle cx="370.77" cy="295.50" r="4" fill="#b8f5c9" stroke="#13211e" stroke-width="2"/>
+<circle cx="315.50" cy="350.77" r="4" fill="#b8f5c9" stroke="#13211e" stroke-width="2"/>
+<circle cx="240.00" cy="371.00" r="7" fill="#e4c78c" stroke="#13211e" stroke-width="2"/>
+<circle cx="164.50" cy="350.77" r="4" fill="#b8f5c9" stroke="#13211e" stroke-width="2"/>
+<circle cx="109.23" cy="295.50" r="4" fill="#b8f5c9" stroke="#13211e" stroke-width="2"/>
+<circle cx="89.00" cy="220.00" r="7" fill="#e4c78c" stroke="#13211e" stroke-width="2"/>
+<circle cx="109.23" cy="144.50" r="4" fill="#b8f5c9" stroke="#13211e" stroke-width="2"/>
+<circle cx="164.50" cy="89.23" r="4" fill="#b8f5c9" stroke="#13211e" stroke-width="2"/>
+</g>
+<g class="pulse"><circle cx="240" cy="220" r="43" fill="#101918" stroke="#b8f5c9" stroke-opacity=".7"/><circle cx="240" cy="220" r="29" fill="none" stroke="#b8f5c9" stroke-dasharray="3 5"/><path d="M240 203 257 220 240 237 223 220Z" fill="none" stroke="#e4c78c"/><circle cx="240" cy="220" r="3" fill="#b8f5c9"/></g>
+<g fill="#aabfb4" font-family="system-ui,sans-serif" font-size="10" letter-spacing="2" text-anchor="middle"><text x="240" y="24">BECOMING</text><text x="240" y="423">MEMORY</text><text x="75" y="49">CONNECTION</text><text x="405" y="394">REALIZATION</text></g>
+</svg>
+<figcaption class="figure-label"><span>Four domains · Twelve primal seeds</span><span>Conceptual lattice</span></figcaption>
+</figure>
+</section>
+<div class="thesis"><p>A name is the vessel.<br>The graph is the formal structure.</p><div class="eyebrow">Structure before nomenclature.</div></div>
+<section aria-labelledby="explore"><div class="eyebrow">Three ways to explore</div><h2 id="explore">From meaning to mechanism.</h2>
+<div class="cards">
+<article class="card"><span class="number">01 / FRAMEWORK</span><h3>The Symphonia</h3><p>An open generative grammar of domains, classifications, coordinates, vectors and resonant inheritance.</p><a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/blob/main/docs/wiki/Symphonia-of-Emergence.md">Explore the framework →</a></article>
+<article class="card"><span class="number">02 / INSTRUMENT</span><h3>The Foundry</h3><p>Generate candidates, inspect signed graphs and invariants, vary interpretation, branch lineage and export records.</p><a href="Symphonia_Tensegrity_Engine_v3.1.1.html">Open the engine →</a></article>
+<article class="card"><span class="number">03 / INVESTIGATION</span><h3>The Laboratory</h3><p>Compare adaptive and memoryless dynamics, test relationship removal and inspect finite-time hysteresis.</p><a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/blob/main/docs/wiki/Resonant-Dynamics-Laboratory.md">Read the experiment guide →</a></article>
+</div></section>
+<section class="research" aria-labelledby="research-title"><div><div class="eyebrow">An open research project</div><h2 id="research-title">Continuity through change.</h2><p>We investigate which formal relationships persist, how history affects response, and what changes when constraints are disturbed. The symbolic generator and the numerical model are deliberately separate.</p><a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/blob/main/docs/wiki/Development-Roadmap.md">Explore the roadmap →</a></div>
+<aside class="note"><h3>Inspect, test, reproduce.</h3><p>The engine is a research prototype, not a physical tensegrity solver. Generated terms are proposals; model results describe the implemented dynamics.</p><a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/blob/main/docs/wiki/Research-Boundaries.md">Research boundaries</a> · <a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/blob/main/docs/wiki/Related-Research.md">Related research</a></aside></section>
+</main>
+<footer><span>Symphonia of Emergence · The Tensegrity Engine v3.1.1</span><span><a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/wiki">Wiki</a> · <a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/visigothicreign/Symphonia_Tensegrity_Engine">Source</a></span><span>Archives stay in your browser; export JSON before switching origins.</span></footer>
+</div>
+</body>
+</html>

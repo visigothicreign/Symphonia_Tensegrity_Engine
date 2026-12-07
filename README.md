@@ -136,3 +136,11 @@ It provides a bridge between the conceptual architecture of Symphonia and explic
 - [Dynamics laboratory](docs/wiki/Resonant-Dynamics-Laboratory.md)
 - [Development changelog](CHANGELOG.md)
 - [Wiki publishing guide](docs/README.md)
+
+## Live browser laboratory
+
+- [Symphonia landing page](https://visigothicreign.github.io/Symphonia_Tensegrity_Engine/)
+- [Launch v3.1.1](https://visigothicreign.github.io/Symphonia_Tensegrity_Engine/Symphonia_Tensegrity_Engine_v3.1.1.html)
+- [Related independent research](docs/wiki/Related-Research.md)
+
+The application runs client-side. Export archives before moving from a local file to the hosted origin.
